@@ -438,12 +438,143 @@ example:"sudo apt install build-essential\n\ngcc --version\n\ngcc hello.c -o hel
 
 ]
 },
-{title:"GCC와 디버깅",icon:"🛠️",lessons:[
-["GCC란?","GCC는 GNU Compiler Collection의 약자입니다. C 언어용 컴파일러로 시작했으며 현재는 여러 프로그래밍 언어를 지원합니다.","GCC 명령의 기본 이름은?",["gcc","gdb","git","g++만 가능"],0,"강의자료에서는 gcc 명령으로 GCC 컴파일러를 사용한다고 설명합니다."],
-["전처리 단계","gcc -E는 전처리 결과를 출력합니다. 전처리 결과 파일의 확장자는 보통 .i입니다.","전처리 단계만 수행하는 옵션은?",["-S","-c","-E","-o"],2,"-E 옵션은 전처리 단계까지만 수행합니다."],
-["컴파일·어셈블","gcc -S는 어셈블리 코드(.s)를 만들고, gcc -c는 오브젝트 파일(.o)을 생성합니다.","오브젝트 파일(.o)을 생성하는 옵션은?",["-E","-c","-S","-g"],1,"-c 옵션은 소스 파일을 오브젝트 파일로 컴파일·어셈블하고 링크는 하지 않습니다."],
-["링크와 출력 이름","링크 단계에서는 오브젝트 파일과 필요한 라이브러리를 연결해 실행 파일을 만듭니다. -o 옵션으로 출력 파일 이름을 지정할 수 있습니다.","실행 파일 이름을 지정하는 GCC 옵션은?",["-o","-E","-S","-c"],0,"예: gcc main.c -o app 에서 -o app이 출력 파일 이름을 지정합니다."],
-["GDB 기초","GDB는 프로그램을 디버깅하는 도구입니다. b는 중단점 설정, r은 실행, c는 계속 실행에 사용됩니다.","GDB에서 중단점을 설정하는 명령은?",["r","c","b","q"],2,"b는 breakpoint를 설정하는 명령입니다."]]},
+{
+title:"GCC와 디버깅",
+icon:"🛠️",
+lessons:[
+
+[
+"GCC란?",
+"GCC(GNU Compiler Collection)는 C 언어를 비롯한 여러 프로그래밍 언어의 소스 코드를 컴파일하는 도구입니다. 리눅스에서는 gcc 명령어를 사용하여 C 프로그램을 실행 파일로 만들 수 있습니다.",
+"GCC를 사용하기 위해 Ubuntu에서 설치하는 기본 개발 도구 패키지는?",
+["build-essential","apache2","mysql-server","git"],
+0,
+"build-essential 패키지에는 GNU 컴파일러와 디버거 등 소프트웨어 컴파일에 필요한 도구가 포함되어 있습니다.",
+[
+{
+heading:"GCC의 개념과 역할",
+content:"GCC는 GNU Compiler Collection의 약자로, GNU 프로젝트의 일환으로 개발된 컴파일러 모음입니다. 처음에는 C 언어용 컴파일러로 시작했지만 현재는 다양한 프로그래밍 언어를 지원합니다.\n\nC 언어로 작성한 소스 코드는 컴퓨터가 바로 실행할 수 있는 형태가 아닙니다. 따라서 GCC를 이용해 소스 코드를 변환하고 실행 파일을 생성해야 합니다.\n\nGCC는 gcc라는 명령어로 사용할 수 있으며, 기본적인 사용 형태는 gcc 파일명입니다. 컴파일 과정에서 필요한 옵션을 함께 지정할 수도 있습니다.",
+example:"gcc score.c\n\nscore.c → GCC 컴파일 → a.out"
+},
+{
+heading:"GCC 설치와 실행 파일 생성",
+content:"Ubuntu에서 GCC를 사용하려면 먼저 컴파일에 필요한 도구를 설치해야 합니다. 강의자료에서는 build-essential 패키지를 설치하는 방법을 소개합니다.\n\n설치 명령어는 sudo apt install build-essential입니다. 설치가 끝나면 gcc --version을 입력하여 GCC의 버전이 출력되는지 확인할 수 있습니다.\n\nC 파일을 별도의 옵션 없이 컴파일하면 기본적으로 a.out이라는 실행 파일이 생성됩니다. 실행 파일을 실행할 때는 현재 디렉터리를 의미하는 ./를 앞에 붙여 ./a.out이라고 입력합니다.",
+example:"sudo apt install build-essential\n\ngcc --version\n\ngcc score.c\n\n./a.out"
+}
+],
+[
+{q:"GCC의 기본 명령어는 무엇일까요?",choices:["gcc","gdb","git","nm"],answer:0,explanation:"GCC 컴파일러는 gcc 명령어를 사용하여 실행합니다."},
+{q:"Ubuntu에서 기본적인 컴파일 도구를 설치하는 패키지는?",choices:["apache2","build-essential","mysql-server","netplan"],answer:1,explanation:"build-essential에는 GNU 컴파일러와 디버거 등 기본적인 개발 도구가 포함됩니다."},
+{q:"gcc score.c 명령을 별도의 출력 파일 옵션 없이 실행하면 기본적으로 생성되는 파일은?",choices:["score.i","score.s","a.out","score.h"],answer:2,explanation:"GCC는 출력 파일 이름을 별도로 지정하지 않으면 기본적으로 a.out이라는 실행 파일을 생성합니다."}
+]
+],
+
+[
+"소스코드 변환 과정",
+"GCC는 소스 코드를 전처리, 컴파일, 어셈블, 링킹의 네 단계로 변환합니다. 각 단계에서는 서로 다른 형태의 파일이 생성됩니다.",
+"전처리 단계만 수행할 때 사용하는 GCC 옵션은?",
+["-S","-c","-E","-o"],
+2,
+"-E는 전처리 단계까지만 수행하는 옵션입니다.",
+[
+{
+heading:"전처리와 컴파일",
+content:"C 프로그램은 여러 단계를 거쳐 실행 파일로 변환됩니다. 첫 번째 단계는 전처리(Preprocessing)입니다. 이 과정에서는 #include로 지정한 헤더 파일과 #define으로 정의한 매크로 등이 처리됩니다. 전처리 결과는 일반적으로 .i 확장자를 사용합니다.\n\n두 번째 단계는 컴파일(Compilation)입니다. 전처리된 C 코드를 어셈블리어로 변환하며, 결과 파일은 .s 확장자를 사용합니다.\n\n어셈블리어는 기계어 명령을 사람이 읽기 쉬운 형태로 표현한 언어이며, 기계어와 일대일로 대응되는 명령어 표현을 사용합니다.",
+example:"gcc -E swap.c -o swap.i\n→ 전처리 결과 생성\n\ngcc -S swap.c\n→ 어셈블리 코드 생성"
+},
+{
+heading:"어셈블과 링킹",
+content:"세 번째 단계는 어셈블(Assembly)입니다. 컴파일 단계에서 생성된 어셈블리 코드를 컴퓨터가 이해할 수 있는 기계어 형태로 변환합니다. 이때 .o 확장자를 사용하는 오브젝트 파일이 생성됩니다.\n\n마지막 단계는 링킹(Linking)입니다. 링커는 오브젝트 파일과 필요한 외부 함수 및 라이브러리의 참조를 연결하여 실행 파일을 만듭니다.\n\nGCC에서는 -c 옵션으로 오브젝트 파일을 만들 수 있고, -o 옵션으로 생성할 파일의 이름을 지정할 수 있습니다.",
+example:"gcc -c swap.c\n→ swap.o 생성\n\ngcc swap.o -o swap\n→ swap 실행 파일 생성"
+}
+],
+[
+{q:"전처리 단계에서 생성되는 파일의 확장자는?",choices:[".s",".i",".o",".exe"],answer:1,explanation:"전처리 결과는 일반적으로 .i 확장자를 사용합니다."},
+{q:"어셈블리 코드를 기계어가 포함된 오브젝트 파일로 만드는 옵션은?",choices:["-E","-S","-c","-o"],answer:2,explanation:"-c 옵션을 사용하면 오브젝트 파일(.o)을 생성하며 링킹은 수행하지 않습니다."},
+{q:"실행 파일의 이름을 지정하는 GCC 옵션은?",choices:["-E","-S","-c","-o"],answer:3,explanation:"-o 옵션 뒤에 파일 이름을 지정하면 원하는 이름으로 출력 파일을 생성할 수 있습니다."}
+]
+],
+
+[
+"여러 소스 파일 연결하기",
+"하나의 프로그램을 여러 C 파일로 나누어 작성할 수 있습니다. 이때 헤더 파일에 함수의 선언을 작성하고, 각 소스 파일을 컴파일하여 연결할 수 있습니다.",
+"여러 C 소스 파일을 함께 컴파일할 때 사용하는 명령어는?",
+["gcc myswap.c swap.c -o myswap","gcc myswap.h -o myswap","nm myswap.c","od -b myswap.c"],
+0,
+"gcc myswap.c swap.c -o myswap처럼 여러 소스 파일을 함께 지정하여 실행 파일을 만들 수 있습니다.",
+[
+{
+heading:"소스 파일과 헤더 파일의 역할",
+content:"프로그램의 기능이 많아지면 모든 코드를 하나의 C 파일에 작성하는 것보다 여러 파일로 나누어 관리하는 것이 편리합니다.\n\n강의자료에서는 두 숫자를 교환하는 swap 함수를 예시로 사용합니다. swap 함수의 선언부를 swap.h라는 헤더 파일로 분리하고, 실제 함수의 코드는 swap.c에 작성합니다.\n\n이때 헤더 파일에는 함수의 선언이 들어가고, C 파일에는 함수의 실제 구현이 들어갑니다. 다른 C 파일에서 해당 함수를 사용하려면 #include를 통해 헤더 파일을 포함할 수 있습니다.",
+example:"swap.h\nvoid swap(int* a, int* b);\n\nswap.c\n#include \"swap.h\"\n\nvoid swap(int* a, int* b) {\n    int temp;\n    temp = *a;\n    *a = *b;\n    *b = temp;\n}"
+},
+{
+heading:"여러 소스 파일 컴파일하기",
+content:"main 함수가 포함된 myswap.c에서는 #include \"swap.h\"를 작성하여 swap 함수의 선언을 사용할 수 있습니다.\n\n하지만 헤더 파일에 함수 선언만 있다고 해서 함수의 실제 구현까지 제공되는 것은 아닙니다. 따라서 swap 함수의 구현이 들어 있는 swap.c도 함께 컴파일해야 합니다.\n\nGCC에서는 여러 개의 C 파일을 한 명령어에 지정할 수 있습니다. 강의자료에서는 gcc myswap.c swap.c -o myswap 명령어를 사용하여 두 파일을 연결하고 myswap이라는 실행 파일을 생성합니다.",
+example:"gcc myswap.c swap.c -o myswap\n\n./myswap\n\n→ 두 소스 파일을 연결한 프로그램 실행"
+}
+],
+[
+{q:"헤더 파일에 주로 작성하는 내용은?",choices:["함수의 선언","프로그램 실행 결과","실행 파일의 기계어","사용자의 비밀번호"],answer:0,explanation:"헤더 파일에는 다른 소스 파일에서 사용할 함수의 선언 등을 작성할 수 있습니다."},
+{q:"swap 함수의 실제 구현이 들어 있는 파일은 swap.c이고, main 함수는 myswap.c에 있다. 두 파일을 함께 컴파일하는 명령은?",choices:["gcc myswap.c swap.c -o myswap","gcc swap.h -o myswap","nm myswap.c swap.c","od -c myswap.c"],answer:0,explanation:"두 C 소스 파일을 함께 지정하고 -o 옵션으로 실행 파일 이름을 정합니다."},
+{q:"myswap.c에서 swap.h를 포함하는 이유는?",choices:["swap 함수의 선언을 사용하기 위해","실행 파일을 삭제하기 위해","GCC를 설치하기 위해","프로세스를 종료하기 위해"],answer:0,explanation:"헤더 파일을 포함하면 해당 파일에 선언된 함수의 정보를 다른 소스 파일에서 사용할 수 있습니다."}
+]
+],
+
+[
+"GDB 디버깅",
+"GDB는 프로그램의 실행 과정을 확인하고 오류를 분석하는 디버거입니다. 중단점을 설정하고 프로그램을 실행하거나 중단된 지점부터 다시 실행할 수 있습니다.",
+"GDB에서 중단점을 설정하는 명령어는?",
+["r","c","b","l"],
+2,
+"b는 breakpoint의 약자로, 프로그램의 특정 위치에 중단점을 설정합니다.",
+[
+{
+heading:"GDB란?",
+content:"프로그램을 작성하다 보면 예상과 다른 결과가 나오거나 실행 중 오류가 발생할 수 있습니다. 이때 단순히 코드를 읽는 것만으로는 문제의 원인을 찾기 어려울 수 있습니다.\n\nGDB(GNU Debugger)는 프로그램을 실행하면서 내부 동작을 확인하고 오류를 분석할 수 있도록 도와주는 디버거입니다.\n\nGDB에서는 프로그램을 실행하거나 소스 코드를 확인하고, 특정 줄에서 실행을 멈추도록 설정할 수 있습니다. 이러한 기능을 활용하면 프로그램이 어떤 순서로 실행되는지 살펴볼 수 있습니다.",
+example:"gdb 실행파일명\n\n→ GDB를 통해 프로그램 디버깅 시작"
+},
+{
+heading:"중단점과 실행 명령어",
+content:"GDB에서는 b 명령어를 사용하여 특정 줄에 중단점(Breakpoint)을 설정할 수 있습니다. 예를 들어 b 7을 입력하면 7번째 줄에서 프로그램 실행이 멈추도록 설정합니다.\n\n설정된 중단점은 i b 명령어로 확인할 수 있습니다. r은 프로그램을 실행하는 명령이고, c는 중단된 지점부터 프로그램을 계속 실행하는 명령입니다.\n\n또한 list 또는 l 명령어를 사용하면 소스 코드를 확인할 수 있습니다. 강의자료에서는 소스 코드를 10줄 단위로 출력하는 예시를 보여줍니다.",
+example:"b 7  → 7번째 줄에 중단점 설정\ni b  → 중단점 확인\nr    → 프로그램 실행\nc    → 이어서 실행\nl    → 소스 코드 확인"
+}
+],
+[
+{q:"GDB에서 프로그램을 실행하는 명령은?",choices:["b","r","c","i b"],answer:1,explanation:"r은 run의 약자로 프로그램을 실행하는 명령입니다."},
+{q:"특정 줄에 중단점을 설정하는 명령은?",choices:["l","c","b","nm"],answer:2,explanation:"b는 breakpoint를 설정하는 명령으로, b 7은 7번째 줄에 중단점을 설정합니다."},
+{q:"설정한 중단점을 확인하는 명령은?",choices:["i b","od -b","gcc -E","strip"],answer:0,explanation:"i b 명령은 GDB에 설정된 중단점 목록을 확인합니다."}
+]
+],
+
+[
+"바이너리 파일과 심볼 테이블",
+"바이너리 파일은 컴퓨터가 읽고 처리할 수 있는 데이터로 구성된 파일입니다. od로 내용을 확인하고, nm으로 심볼을 확인할 수 있습니다.",
+"바이너리 파일의 내용을 8진수 형태로 출력하는 명령은?",
+["od -c","od -b","nm","strip"],
+1,
+"od -b는 바이너리 파일의 내용을 8진수 형태로 출력합니다.",
+[
+{
+heading:"바이너리 파일과 od 명령어",
+content:"바이너리 파일은 컴퓨터가 읽고 처리할 수 있는 0과 1의 데이터로 구성된 파일입니다. 실행 파일과 오브젝트 파일 등이 대표적인 예입니다.\n\n이러한 파일은 일반적인 텍스트 파일처럼 내용을 바로 읽기 어렵습니다. 리눅스에서는 od 명령어를 사용하여 바이너리 파일의 내용을 여러 형태로 출력할 수 있습니다.\n\nod -b는 파일의 내용을 8진수 형태로 출력하고, od -c는 아스키 문자 형태로 출력합니다. 동일한 파일이라도 옵션에 따라 서로 다른 형태로 확인할 수 있습니다.",
+example:"od -b score\n→ 8진수 형태로 출력\n\nod -c score\n→ 아스키 문자 형태로 출력"
+},
+{
+heading:"심볼 테이블과 ELF 구조",
+content:"심볼 테이블(Symbol Table)은 프로그램에서 사용되는 변수와 함수의 정보를 저장하는 데이터 구조입니다. 변수와 함수 등을 심볼이라고 부르며, 링커는 심볼 테이블을 참고하여 서로 다른 소스 파일에 있는 심볼을 연결합니다.\n\nnm 명령어는 파일에 포함된 심볼을 확인하는 데 사용합니다. 반면 strip 명령어는 파일의 심볼 정보를 제거하는 데 사용됩니다.\n\n리눅스의 실행 파일과 오브젝트 파일은 일반적으로 ELF 형식을 사용합니다. ELF에는 파일의 전체 구성을 나타내는 ELF Header, 프로그램 헤더 테이블, 섹션 헤더 테이블 등이 있습니다. 또한 .text는 명령어, .rodata는 읽기 전용 데이터, .data는 초기값이 있는 전역 변수와 관련된 섹션입니다.",
+example:"nm message\n→ 심볼 확인\n\nstrip message\n→ 심볼 제거\n\nELF 주요 구성\n.text   → 명령어\n.rodata → 읽기 전용 데이터\n.data   → 초기값이 있는 전역 변수"
+}
+],
+[
+{q:"바이너리 파일의 내용을 아스키 문자 형태로 출력하는 명령은?",choices:["od -b","od -c","nm","strip"],answer:1,explanation:"od -c는 바이너리 파일의 내용을 아스키 문자 형태로 출력합니다."},
+{q:"파일에 포함된 심볼 정보를 확인하는 명령어는?",choices:["strip","od","nm","gdb"],answer:2,explanation:"nm은 파일에 포함된 심볼 정보를 확인하는 명령어입니다."},
+{q:"ELF 파일에서 프로그램의 명령어가 들어 있는 섹션은?",choices:[".data",".rodata",".text",".header"],answer:2,explanation:".text 섹션에는 프로그램의 명령어가 들어 있습니다."}
+]
+]
+
+]
+},
 {title:"리눅스 네트워크와 서비스",icon:"🌐",lessons:[
 ["Netplan","Ubuntu의 netplan은 네트워크 설정을 관리합니다. 설정 파일은 /etc/netplan/ 아래의 YAML 파일입니다.","강의자료에서 소개한 netplan 설정 파일 위치는?",["/etc/netplan/*.yaml","/var/www/html","/home/bin","/usr/gcc"],0,"netplan 설정 정보는 /etc/netplan/*.yaml 파일에 저장됩니다."],
 ["렌더러와 적용","렌더러는 netplan 설정을 실제 네트워크 인터페이스에 적용하는 구성 요소입니다. 예로 NetworkManager와 networkd가 있습니다.","다음 중 강의자료에 나온 렌더러는?",["NetworkManager","GCC","GDB","GitHub"],0,"NetworkManager와 networkd는 netplan에서 사용할 수 있는 렌더러 예시입니다."],
