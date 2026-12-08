@@ -587,7 +587,153 @@ example:"nm message\n→ 심볼 확인\n\nstrip message\n→ 심볼 제거\n\nEL
 ["Dockerfile","Dockerfile은 이미지 생성 방법을 기술합니다. FROM은 기반 이미지, RUN은 빌드 중 명령 실행, WORKDIR은 작업 디렉터리, CMD는 기본 실행 명령 등을 지정합니다.","Dockerfile에서 기반 이미지를 지정하는 명령은?",["FROM","RUN","VOLUME","EXPOSE"],0,"FROM은 새 이미지의 기반이 되는 이미지를 지정합니다."],
 ["컨테이너 실행 옵션","docker run -d는 백그라운드 실행, -p는 포트 연결, -v는 볼륨 연결에 사용됩니다.","호스트와 컨테이너의 포트를 연결하는 옵션은?",["-p","-v","-d","-it"],0,"-p 옵션으로 호스트 포트와 컨테이너 포트를 연결합니다."],
 ["AWS EC2","AWS EC2는 클라우드에서 가상 서버 인스턴스를 제공하는 서비스입니다. 인스턴스 생성 과정에서 키 페어를 설정할 수 있습니다.","EC2 인스턴스의 성격을 가장 잘 설명한 것은?",["클라우드 가상 머신","소스 코드 편집기","데이터베이스 쿼리","Git 브랜치"],0,"EC2 인스턴스는 AWS 클라우드에서 실행되는 가상 서버입니다."]]}
-];
+{
+title:"Docker와 AWS",
+icon:"🐳",
+lessons:[
+
+[
+"Docker란?",
+"Docker는 컨테이너 기술을 지원하는 플랫폼입니다. 애플리케이션을 실행하는 데 필요한 파일과 환경을 컨테이너에 담아 실행할 수 있습니다.",
+"Docker에서 컨테이너를 생성하는 데 필요한 파일과 환경이 정의된 것은?",
+["컨테이너 이미지","프로세스 ID","사용자 계정","네트워크 주소"],
+0,
+"컨테이너 이미지는 컨테이너 생성에 필요한 파일과 실행 환경을 정의한 것입니다.",
+[
+{
+heading:"Docker의 개념",
+content:"Docker는 애플리케이션을 실행하는 데 필요한 요소들을 컨테이너에 담아 실행할 수 있도록 지원하는 플랫폼입니다.\n\n일반적인 프로그램은 실행 환경에 따라 필요한 라이브러리나 설정이 달라질 수 있습니다. Docker는 이러한 실행 환경을 컨테이너라는 격리된 공간에 담아 관리할 수 있도록 합니다.\n\n따라서 컨테이너를 사용하면 애플리케이션과 실행 환경을 함께 관리할 수 있고, 다른 서버에서도 동일한 환경을 구성하는 데 도움이 됩니다.",
+example:"Docker → 컨테이너 관리 플랫폼\n컨테이너 → 애플리케이션 실행 공간\n이미지 → 컨테이너 생성에 필요한 환경"
+},
+{
+heading:"이미지, 컨테이너, Docker Hub",
+content:"컨테이너 이미지는 컨테이너를 생성하는 데 필요한 파일과 환경이 정의된 것입니다. 컨테이너는 이미지가 가진 파일과 환경을 바탕으로 만들어지는 가상의 격리된 공간입니다.\n\nDocker Hub는 컨테이너 이미지를 저장하고 공유할 수 있는 저장소입니다. 필요한 이미지가 로컬 환경에 없다면 Docker는 Docker Hub에서 이미지를 가져올 수 있습니다.\n\nDocker 명령어를 입력하면 Docker daemon이 해당 명령에 맞는 작업을 수행합니다.",
+example:"Docker Hub → 이미지 저장 및 공유\n이미지 → 컨테이너 생성의 기반\n컨테이너 → 실제 애플리케이션 실행 환경\nDocker daemon → Docker 작업 수행"
+}
+],
+[
+{q:"Docker의 주요 역할은 무엇일까요?",choices:["컨테이너 기술을 이용해 애플리케이션을 실행한다","문서 파일만 편집한다","C 코드만 컴파일한다","사용자 계정만 관리한다"],answer:0,explanation:"Docker는 애플리케이션 실행에 필요한 환경을 컨테이너에 담아 실행하도록 지원합니다."},
+{q:"컨테이너 생성에 필요한 파일과 환경이 정의된 것은?",choices:["컨테이너 이미지","프로세스","사용자","포트"],answer:0,explanation:"컨테이너 이미지는 컨테이너를 생성하는 데 필요한 파일과 환경을 포함합니다."},
+{q:"Docker Hub의 역할은 무엇일까요?",choices:["컨테이너 이미지 저장 및 공유","프로세스 종료","소스 코드 컴파일","사용자 비밀번호 변경"],answer:0,explanation:"Docker Hub는 컨테이너 이미지를 저장하고 다른 사용자와 공유할 수 있는 저장소입니다."}
+]
+],
+
+[
+"Docker 기본 명령어",
+"Docker에서는 docker pull로 이미지를 내려받고, docker images로 이미지 목록을 확인할 수 있습니다. docker run은 이미지를 이용해 컨테이너를 생성하고 실행합니다.",
+"이미지 목록을 확인하는 명령어는?",
+["docker ps","docker images","docker stop","docker rm"],
+1,
+"docker images는 현재 시스템에 존재하는 Docker 이미지 목록을 출력합니다.",
+[
+{
+heading:"이미지 내려받기와 확인",
+content:"Docker를 사용하려면 먼저 컨테이너 생성에 필요한 이미지를 준비해야 합니다. docker pull 명령어는 Docker Hub 등의 저장소에서 이미지를 내려받는 데 사용합니다.\n\n예를 들어 sudo docker pull ubuntu:22.04를 입력하면 Ubuntu 22.04 이미지를 가져옵니다. 여기서 :22.04는 이미지의 버전을 구분하는 태그입니다. 태그를 지정하지 않으면 기본적으로 latest 태그가 사용됩니다.\n\n이미지를 내려받은 뒤에는 docker images 명령어로 현재 시스템에 저장된 이미지 목록을 확인할 수 있습니다.",
+example:"sudo docker pull ubuntu:22.04\n\nsudo docker images\n\n→ 로컬 이미지 목록 확인"
+},
+{
+heading:"컨테이너 생성과 실행",
+content:"docker run 명령어는 지정한 이미지를 이용하여 새로운 컨테이너를 생성하고 즉시 실행합니다.\n\n예를 들어 sudo docker run -it --name ubuntu-docker ubuntu:22.04를 입력하면 Ubuntu 22.04 이미지로 컨테이너를 생성하고 터미널에 접속합니다.\n\n-it 옵션은 컨테이너의 터미널에 접속할 수 있도록 하며, --name 옵션은 생성할 컨테이너의 이름을 지정합니다. 컨테이너가 실행된 뒤에는 내부에서 리눅스 명령어를 사용할 수 있습니다.",
+example:"sudo docker run -it --name ubuntu-docker ubuntu:22.04\n\n-it → 터미널 접속\n--name → 컨테이너 이름 지정"
+}
+],
+[
+{q:"Docker Hub에서 이미지를 내려받는 명령어는?",choices:["docker pull","docker ps","docker rm","docker stop"],answer:0,explanation:"docker pull은 이미지 저장소에서 컨테이너 이미지를 내려받는 명령어입니다."},
+{q:"현재 시스템에 존재하는 이미지 목록을 확인하는 명령어는?",choices:["docker images","docker start","docker attach","docker exec"],answer:0,explanation:"docker images는 로컬 시스템에 저장된 이미지 목록을 출력합니다."},
+{q:"docker run 명령어의 역할은?",choices:["새로운 컨테이너를 생성하고 실행한다","이미지만 삭제한다","컨테이너 목록만 출력한다","Docker를 제거한다"],answer:0,explanation:"docker run은 지정한 이미지로 컨테이너를 생성하고 즉시 실행합니다."}
+]
+],
+
+[
+"컨테이너 관리하기",
+"컨테이너는 생성한 이후에도 실행, 종료, 재접속, 삭제 등의 작업을 수행할 수 있습니다. docker ps와 docker start, stop, attach, exec 등의 명령어를 사용합니다.",
+"현재 실행 중인 컨테이너 목록을 확인하는 명령어는?",
+["docker images","docker ps","docker rm","docker pull"],
+1,
+"docker ps는 현재 실행 중인 컨테이너의 정보를 출력합니다.",
+[
+{
+heading:"컨테이너 상태 확인과 실행 및 종료",
+content:"docker ps 명령어는 현재 실행 중인 컨테이너의 정보를 확인할 때 사용합니다. -a 옵션을 추가하면 실행 중인 컨테이너뿐 아니라 종료된 컨테이너까지 모두 확인할 수 있습니다.\n\n출력 결과에는 컨테이너 ID, 사용한 이미지, 실행 명령, 생성 시점, 상태, 포트, 이름 등이 표시됩니다. STATUS 항목에서 Up은 실행 중인 상태를 의미하고 Exited는 종료된 상태를 의미합니다.\n\ndocker start는 종료된 컨테이너를 다시 실행하고, docker stop은 실행 중인 컨테이너를 종료합니다.",
+example:"sudo docker ps\n→ 실행 중인 컨테이너 확인\n\nsudo docker ps -a\n→ 모든 컨테이너 확인\n\nsudo docker start ubuntu-docker\nsudo docker stop ubuntu-docker"
+},
+{
+heading:"컨테이너 접속과 삭제",
+content:"컨테이너를 실행한 뒤 터미널에서 빠져나오면 컨테이너의 실행 방식에 따라 컨테이너 자체가 종료될 수 있습니다. 종료된 컨테이너는 docker start로 다시 실행할 수 있습니다.\n\n실행 중인 컨테이너의 터미널에 다시 접속하려면 docker attach 또는 docker exec 명령어를 사용할 수 있습니다. Dockerfile에서 CMD를 지정한 컨테이너는 docker exec 명령으로 접속하는 방식이 사용됩니다.\n\n더 이상 필요하지 않은 컨테이너는 docker rm 명령어로 삭제할 수 있습니다. 일반적으로 컨테이너를 삭제하기 전에 먼저 종료해야 합니다.",
+example:"sudo docker attach ubuntu-docker\n\nsudo docker exec -it ubuntu-nginx /bin/bash\n\nsudo docker stop ubuntu-docker\nsudo docker rm ubuntu-docker\n\nexit → 컨테이너 터미널에서 나가기"
+}
+],
+[
+{q:"실행 중인 컨테이너뿐 아니라 종료된 컨테이너까지 확인하는 옵션은?",choices:["-a","-it","-p","-o"],answer:0,explanation:"docker ps -a는 생성된 모든 컨테이너의 정보를 출력합니다."},
+{q:"종료된 컨테이너를 다시 실행하는 명령어는?",choices:["docker stop","docker start","docker rm","docker pull"],answer:1,explanation:"docker start는 종료된 컨테이너를 다시 실행합니다."},
+{q:"실행 중인 컨테이너 내부에서 새로운 터미널을 실행하여 접속하는 명령어는?",choices:["docker images","docker exec -it","docker pull","docker rm"],answer:1,explanation:"docker exec -it 컨테이너명 /bin/bash와 같은 형태로 실행 중인 컨테이너 내부에 접속할 수 있습니다."}
+]
+],
+
+[
+"Dockerfile과 웹 서버 만들기",
+"Dockerfile은 원하는 컨테이너 환경을 정의하는 파일입니다. FROM, RUN, VOLUME, WORKDIR, CMD, EXPOSE 등의 명령어를 작성하고 docker build로 이미지를 생성할 수 있습니다.",
+"Dockerfile에서 기반이 되는 이미지를 지정하는 명령어는?",
+["RUN","CMD","FROM","EXPOSE"],
+2,
+"FROM은 컨테이너 환경의 기반이 되는 베이스 이미지를 지정합니다.",
+[
+{
+heading:"Dockerfile의 역할",
+content:"Dockerfile은 원하는 컨테이너 환경을 텍스트로 정의하는 파일입니다. 필요한 이미지와 설치할 프로그램, 작업 디렉터리, 실행할 명령 등을 작성할 수 있습니다.\n\nDockerfile을 사용하면 매번 컨테이너에 접속하여 프로그램을 설치하고 설정하지 않아도 됩니다. 미리 정의한 Dockerfile을 이용해 이미지를 생성하면 같은 환경을 반복해서 구성할 수 있습니다.\n\n강의자료에서는 Ubuntu를 기반으로 nginx 웹 서버와 vim을 설치하는 Dockerfile 예시를 보여줍니다.",
+example:"FROM ubuntu:22.04\nRUN apt-get update\nRUN apt-get install -y nginx vim\n\n→ Ubuntu 기반 환경에 nginx와 vim 설치"
+},
+{
+heading:"Dockerfile 주요 명령어",
+content:"FROM은 베이스 이미지를 지정하고 RUN은 컨테이너 환경을 구성하는 데 필요한 명령을 실행합니다. VOLUME은 컨테이너 외부와 공유할 디렉터리를 지정합니다.\n\nWORKDIR은 컨테이너 내부의 작업 디렉터리를 지정하며 이후 작업은 해당 디렉터리에서 수행됩니다. CMD는 docker run으로 컨테이너를 실행할 때 내부에서 실행할 작업을 지정합니다.\n\nEXPOSE는 컨테이너에서 사용할 포트를 지정하는 명령어입니다. 강의자료의 nginx 예시에서는 80번과 443번 포트를 지정합니다.",
+example:"FROM ubuntu:22.04\nRUN apt-get update\nRUN apt-get install -y nginx vim\nVOLUME [\"/data\"]\nWORKDIR /etc/nginx\nCMD [\"nginx\"]\nEXPOSE 80\nEXPOSE 443"
+},
+{
+heading:"이미지 생성과 컨테이너 실행",
+content:"Dockerfile을 작성했다면 docker build 명령어를 사용하여 컨테이너 이미지를 생성할 수 있습니다. --tag 옵션을 이용하면 생성할 이미지의 이름을 지정할 수 있습니다.\n\n강의자료에서는 ubuntu-nginx라는 이름과 1.0이라는 태그를 사용하여 이미지를 생성합니다. 생성된 이미지는 docker images 명령어로 확인할 수 있습니다.\n\n이후 docker run 명령어로 이미지를 이용한 컨테이너를 실행할 수 있습니다. 컨테이너 내부의 웹 서버에 접속하여 웹페이지를 수정하고 컨테이너를 재시작하면 변경된 페이지를 확인할 수 있습니다.",
+example:"sudo docker build --tag ubuntu-nginx:1.0 .\n\nsudo docker images\n\nsudo docker run -d -p 80:80 --name ubuntu-nginx ubuntu-nginx:1.0\n\nsudo docker exec -it ubuntu-nginx /bin/bash\n\nsudo docker restart ubuntu-nginx"
+}
+],
+[
+{q:"Dockerfile에서 베이스 이미지를 지정하는 명령어는?",choices:["RUN","FROM","CMD","WORKDIR"],answer:1,explanation:"FROM은 컨테이너 환경의 기반이 되는 이미지를 지정합니다."},
+{q:"컨테이너 내부의 작업 디렉터리를 지정하는 명령어는?",choices:["VOLUME","EXPOSE","WORKDIR","RUN"],answer:2,explanation:"WORKDIR은 컨테이너 내부에서 작업을 수행할 디렉터리를 지정합니다."},
+{q:"Dockerfile을 이용해 컨테이너 이미지를 생성하는 명령어는?",choices:["docker build","docker stop","docker attach","docker rm"],answer:0,explanation:"docker build는 Dockerfile을 바탕으로 컨테이너 이미지를 생성합니다."}
+]
+],
+
+[
+"AWS와 EC2 알아보기",
+"AWS는 클라우드 서비스를 제공하는 플랫폼이며 EC2는 가상 서버를 생성하고 사용할 수 있는 서비스입니다. EC2 인스턴스를 만들 때는 인스턴스 유형과 키 페어 등을 설정합니다.",
+"강의자료에서 EC2 인스턴스의 의미로 설명한 것은?",
+["가상 머신","컨테이너 이미지","C 컴파일러","파일 시스템"],
+0,
+"EC2 인스턴스는 클라우드 환경에서 사용하는 가상 머신입니다.",
+[
+{
+heading:"AWS와 EC2의 개념",
+content:"AWS(Amazon Web Services)는 다양한 클라우드 서비스를 제공하는 플랫폼입니다. 사용자는 직접 물리적인 서버를 구입하지 않아도 AWS의 서비스를 이용하여 서버 환경을 구축할 수 있습니다.\n\nEC2(Elastic Compute Cloud)는 AWS에서 가상 서버를 생성하고 사용하는 서비스입니다. 강의자료에서는 EC2 인스턴스를 가상 머신이라고 설명합니다.\n\nEC2를 이용하면 운영체제와 인스턴스 유형 등을 선택하여 필요한 서버 환경을 구성할 수 있습니다.",
+example:"AWS → 클라우드 서비스 플랫폼\nEC2 → 가상 서버 서비스\nEC2 인스턴스 → 생성된 가상 머신"
+},
+{
+heading:"EC2 인스턴스 생성과 키 페어",
+content:"EC2 인스턴스를 생성하려면 AWS Management Console에서 EC2 서비스를 선택하고 Launch instances를 진행합니다.\n\n인스턴스를 생성하는 과정에서는 인스턴스 이름과 운영체제 이미지, 인스턴스 유형 등을 설정합니다. 강의자료에서는 t2.micro 유형을 예시로 사용합니다.\n\n또한 SSH 접속에 필요한 키 페어를 생성하거나 기존 키 페어를 선택해야 합니다. 강의자료에서는 키 페어 이름을 aws-keypair로 지정하고, 키 유형은 RSA, 개인 키 파일 형식은 .pem으로 설정합니다. 생성한 개인 키 파일은 외부 접속에 사용할 수 있도록 안전하게 보관해야 합니다.",
+example:"Key pair name: aws-keypair\nKey pair type: RSA\nPrivate key file format: .pem\n\n인스턴스 생성:\nEC2 → Instances → Launch instances"
+},
+{
+heading:"EC2 인스턴스 접속",
+content:"EC2 인스턴스를 생성한 뒤에는 AWS 콘솔을 통해 인스턴스 상태를 확인할 수 있습니다. 인스턴스가 실행 중인 Running 상태인지 확인한 다음 Connect 버튼을 이용하여 접속할 수 있습니다.\n\n강의자료에서는 생성한 인스턴스를 선택한 뒤 Connect 버튼을 누르는 콘솔 접속 방법을 소개합니다.\n\n또한 Elastic IP는 EC2 인스턴스에 고정 Public IP 주소를 할당하는 기능입니다. 일반적인 Public IP 주소는 인스턴스를 재실행할 때 변경될 수 있기 때문에 SSH 접속이나 서비스 운영에서 고정 IP가 필요할 수 있습니다.",
+example:"EC2 → Instances\n\n인스턴스 상태: Running\n\nConnect → 인스턴스 접속\n\nElastic IP → 고정 Public IP 주소"
+}
+],
+[
+{q:"EC2 인스턴스는 무엇을 의미할까요?",choices:["가상 머신","Dockerfile","컴파일러","심볼 테이블"],answer:0,explanation:"EC2 인스턴스는 AWS에서 생성하여 사용하는 가상 머신입니다."},
+{q:"강의자료에서 EC2 키 페어 생성 시 사용한 개인 키 파일 형식은?",choices:[".c",".pem",".html",".jpg"],answer:1,explanation:"강의자료에서는 RSA 키 유형과 .pem 개인 키 파일 형식을 사용합니다."},
+{q:"EC2 인스턴스에 고정 Public IP 주소를 할당하는 기능은?",choices:["Docker Hub","Elastic IP","GCC","GDB"],answer:1,explanation:"Elastic IP는 EC2 인스턴스에 고정 Public IP 주소를 할당하는 기능입니다."}
+]
+]
+
+]
+},];
 let completed=new Set(JSON.parse(localStorage.getItem("lq_done")||"[]"));
 let xp=Number(localStorage.getItem("lq_xp")||0);
 let current=Number(localStorage.getItem("lq_current")||0);
