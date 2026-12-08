@@ -202,7 +202,10 @@ example:"pgrep firefox → 종료 대상의 PID 확인\npkill firefox → firefo
 let completed=new Set(JSON.parse(localStorage.getItem("lq_done")||"[]"));
 let xp=Number(localStorage.getItem("lq_xp")||0);
 let current=Number(localStorage.getItem("lq_current")||0);
-let selected=null,checked=false;
+let page = 0;
+let quizIndex = 0;
+let selected = null;
+let checked = false;
 const total=worlds.reduce((n,w)=>n+w.lessons.length,0);
 const flat=[];worlds.forEach((w,wi)=>w.lessons.forEach((l,li)=>flat.push({w,wi,li,l,id:flat.length})));
 function save(){localStorage.setItem("lq_done",JSON.stringify([...completed]));localStorage.setItem("lq_xp",xp);localStorage.setItem("lq_current",current)}
@@ -213,31 +216,484 @@ function drawWorlds(){
  worlds.forEach((w,i)=>{let start=flat.findIndex(x=>x.wi===i),count=w.lessons.length,done=flat.filter(x=>x.wi===i&&completed.has(x.id)).length,open=unlocked(start);
  let el=document.createElement("div");el.className="world"+(flat[current].wi===i?" active":"")+(open?"":" locked");
  el.innerHTML=`<strong>${w.icon} ${w.title}</strong><small>${done}/${count} 레슨 완료 ${open?"":"· 잠김"}</small><div class="bar"><span style="width:${done/count*100}%"></span></div>`;
- el.onclick=()=>{if(open){current=start;selected=null;checked=false;save();render()}};root.appendChild(el);
+ el.onclick=()=>{
+    if(open){
+        current=start;
+        page=0;
+        quizIndex=0;
+        selected=null;
+        checked=false;
+        save();
+        render();
+    }
+};root.appendChild(el);
  });
 }
 function render(){
- current=Math.max(0,Math.min(total-1,current));let item=flat[current],l=item.l;
- drawWorlds();updateStats();
- let done=completed.has(current);
- document.getElementById("lesson").innerHTML=`
- <div class="eyebrow">WORLD ${item.wi+1} · LESSON ${item.li+1} / ${item.w.lessons.length}</div>
- <h2>${item.w.icon} ${l[0]}</h2><p class="desc">핵심 개념을 읽고 문제를 풀어 다음 레슨으로 이동하세요.</p>
- <div class="concept"><h3>📘 핵심 개념</h3>${l[1]}${l[1].match(/(sudo |git |gcc |docker |kill |ps |pgrep |netplan )/) ? "" : ""}</div>
- <div class="question"><div class="eyebrow">QUIZ · 정답을 선택하세요</div><h3>${l[2]}</h3><div class="choices" id="choices"></div><div id="feedback"></div></div>
- <div class="actions"><button class="primary" id="prev" ${current===0?"disabled":""}>← 이전 레슨</button><button class="primary" id="next" disabled>${done?"다음 레슨 →":"정답 확인"}</button></div>
- <p class="subtle">${done?"이 레슨은 완료했습니다. 다시 풀어 복습할 수 있습니다.":"정답을 맞히면 10 XP를 얻고 다음 레슨이 열립니다."}</p>`;
- const choices=document.getElementById("choices");
- l[3].forEach((c,i)=>{let b=document.createElement("button");b.className="choice";b.textContent=String.fromCharCode(65+i)+". "+c;b.onclick=()=>{if(!checked){selected=i;[...choices.children].forEach((x,j)=>x.classList.toggle("selected",j===i))}};choices.appendChild(b)});
- document.getElementById("prev").onclick=()=>{if(current>0){current--;selected=null;checked=false;save();render()}};
- const next=document.getElementById("next");
- if(done){next.disabled=false;next.onclick=goNext}
- else next.onclick=()=>{if(!checked){if(selected===null){document.getElementById("feedback").innerHTML='<div class="feedback bad">선택지를 먼저 골라 주세요.</div>';return}
- checked=true;let good=selected===l[4];[...choices.children].forEach((x,j)=>{if(j===l[4])x.classList.add("correct");else if(j===selected&&!good)x.classList.add("wrong")});
- document.getElementById("feedback").innerHTML=`<div class="feedback ${good?"good":"bad"}"><b>${good?"정답입니다! +10 XP 🎉":"아쉽지만 다시 확인해 보세요."}</b><br>${l[5]}</div>`;
- if(good){if(!completed.has(current)){completed.add(current);xp+=10;save()}next.textContent="다음 레슨 →";next.disabled=false;updateStats();drawWorlds();next.onclick=goNext}else{next.textContent="다시 도전";next.disabled=false;next.onclick=()=>{selected=null;checked=false;render()}}}};
+    current = Math.max(0, Math.min(total - 1, current));
+
+    let item = flat[current];
+    let l = item.l;
+    let done = completed.has(current);
+
+    drawWorlds();
+    updateStats();
+
+    // 새로운 3페이지 구조를 가진 레슨인지 확인
+    let hasPages = Array.isArray(l[6]) && Array.isArray(l[7]);
+
+    // ==================================
+    // 새로운 레슨: 개념 → 심화 → 퀴즈
+    // ==================================
+    if(hasPages){
+
+        let html = `
+        <div class="eyebrow">
+            WORLD ${item.wi+1} · LESSON ${item.li+1} / ${item.w.lessons.length}
+        </div>
+
+        <h2>${item.w.icon} ${l[0]}</h2>
+
+        <div class="actions">
+            <span class="subtle">
+                ${page+1} / 3 페이지
+            </span>
+        </div>
+        `;
+
+        // 1페이지: 개념 학습
+        if(page === 0){
+            html += `
+            <div class="concept">
+                <h3>📘 핵심 개념</h3>
+                <p>${l[1]}</p>
+            </div>
+
+            <p class="desc">
+                이번 레슨에서 배울 기본 개념을 이해해 보세요.
+                다음 페이지에서는 구체적인 예시와 심화 내용을 학습합니다.
+            </p>
+            `;
+        }
+
+        // 2페이지: 심화 학습
+        else if(page === 1){
+            l[6].forEach(section => {
+                html += `
+                <div class="concept">
+                    <h3>📖 ${section.heading}</h3>
+                    <p style="white-space:pre-line;line-height:1.8">
+                        ${section.content}
+                    </p>
+
+                    <div class="code">
+                        ${section.example.replace(/\n/g,"<br>")}
+                    </div>
+                </div>
+                `;
+            });
+        }
+
+        // 3페이지: 퀴즈
+        else if(page === 2){
+
+            let q = l[7][quizIndex];
+
+            html += `
+            <div class="eyebrow">QUIZ · ${quizIndex+1} / ${l[7].length}</div>
+
+            <div class="question">
+                <h3>${q.q}</h3>
+
+                <div class="choices" id="choices"></div>
+
+                <div id="feedback"></div>
+            </div>
+            `;
+
+        }
+
+        html += `
+        <div class="actions">
+            <button class="primary" id="prev">
+                ← 이전
+            </button>
+
+            <button class="primary" id="next">
+                ${page===2 ? "정답 확인" : "다음 페이지 →"}
+            </button>
+        </div>
+        `;
+
+        document.getElementById("lesson").innerHTML = html;
+
+        // 이전 버튼
+        document.getElementById("prev").onclick = () => {
+
+            if(page > 0){
+                page--;
+                quizIndex = 0;
+                selected = null;
+                checked = false;
+                render();
+            }
+            else if(current > 0){
+                current--;
+                page = 0;
+                quizIndex = 0;
+                selected = null;
+                checked = false;
+                save();
+                render();
+            }
+
+        };
+
+        const next = document.getElementById("next");
+
+        // 개념과 심화 페이지에서는 다음 페이지로 이동
+        if(page < 2){
+
+            next.onclick = () => {
+                page++;
+                quizIndex = 0;
+                selected = null;
+                checked = false;
+                render();
+            };
+
+        }
+
+        // 퀴즈 페이지
+        else{
+
+            let q = l[7][quizIndex];
+            const choices = document.getElementById("choices");
+
+            q.choices.forEach((choice,i) => {
+
+                let button = document.createElement("button");
+
+                button.className = "choice";
+                button.textContent =
+                    String.fromCharCode(65+i) + ". " + choice;
+
+                button.onclick = () => {
+
+                    if(!checked){
+                        selected = i;
+
+                        [...choices.children].forEach((el,j) => {
+                            el.classList.toggle("selected",j===i);
+                        });
+                    }
+
+                };
+
+                choices.appendChild(button);
+
+            });
+
+            next.onclick = () => {
+
+                // 아직 정답을 확인하지 않은 경우
+                if(!checked){
+
+                    if(selected === null){
+                        document.getElementById("feedback").innerHTML =
+                            '<div class="feedback bad">답을 먼저 선택해 주세요.</div>';
+                        return;
+                    }
+
+                    checked = true;
+
+                    let good = selected === q.answer;
+
+                    [...choices.children].forEach((el,i) => {
+
+                        if(i === q.answer){
+                            el.classList.add("correct");
+                        }
+                        else if(i === selected && !good){
+                            el.classList.add("wrong");
+                        }
+
+                    });
+
+                    if(good){
+
+                        document.getElementById("feedback").innerHTML =
+                            `<div class="feedback good">
+                                <b>정답입니다! 🎉</b><br>
+                                ${q.explanation}
+                            </div>`;
+
+                        // 마지막 문제가 아니라면 다음 문제로
+                        if(quizIndex < l[7].length - 1){
+
+                            next.textContent = "다음 문제 →";
+
+                            next.onclick = () => {
+                                quizIndex++;
+                                selected = null;
+                                checked = false;
+                                render();
+                            };
+
+                        }
+
+                        // 마지막 문제까지 정답을 맞힌 경우
+                        else{
+
+                            let message = "레슨을 완료했습니다!";
+
+                            if(!completed.has(current)){
+                                completed.add(current);
+                                xp += 10;
+                                save();
+                                message += " +10 XP ⭐";
+                            }
+
+                            document.getElementById("feedback").innerHTML =
+                                `<div class="feedback good">
+                                    <b>${message}</b><br>
+                                    ${q.explanation}
+                                </div>`;
+
+                            next.textContent = "다음 레슨 →";
+                            updateStats();
+                            drawWorlds();
+
+                            next.onclick = goNext;
+
+                        }
+
+                    }
+
+                    // 오답인 경우 다시 풀기
+                    else{
+
+                        document.getElementById("feedback").innerHTML =
+                            `<div class="feedback bad">
+                                <b>아쉽지만 오답입니다.</b><br>
+                                ${q.explanation}
+                            </div>`;
+
+                        next.textContent = "다시 도전";
+
+                        next.onclick = () => {
+                            selected = null;
+                            checked = false;
+                            render();
+                        };
+
+                    }
+
+                }
+
+            };
+
+        }
+
+        return;
+    }
+
+    // ==================================
+    // 기존 레슨: 다른 월드의 기존 구조 유지
+    // ==================================
+
+    document.getElementById("lesson").innerHTML = `
+    <div class="eyebrow">
+        WORLD ${item.wi+1} · LESSON ${item.li+1} / ${item.w.lessons.length}
+    </div>
+
+    <h2>${item.w.icon} ${l[0]}</h2>
+
+    <p class="desc">
+        핵심 개념을 읽고 문제를 풀어 다음 레슨으로 이동하세요.
+    </p>
+
+    <div class="concept">
+        <h3>📘 핵심 개념</h3>
+        ${l[1]}
+    </div>
+
+    <div class="question">
+        <div class="eyebrow">QUIZ · 정답을 선택하세요</div>
+        <h3>${l[2]}</h3>
+        <div class="choices" id="choices"></div>
+        <div id="feedback"></div>
+    </div>
+
+    <div class="actions">
+        <button class="primary" id="prev" ${current===0?"disabled":""}>
+            ← 이전 레슨
+        </button>
+
+        <button class="primary" id="next" ${done?"":"disabled"}>
+            ${done?"다음 레슨 →":"정답 확인"}
+        </button>
+    </div>
+
+    <p class="subtle">
+        ${done?"이 레슨은 완료했습니다. 다시 풀어 복습할 수 있습니다.":"정답을 맞히면 10 XP를 얻고 다음 레슨이 열립니다."}
+    </p>
+    `;
+
+    const choices = document.getElementById("choices");
+
+    l[3].forEach((choice,i) => {
+
+        let button = document.createElement("button");
+
+        button.className = "choice";
+        button.textContent = String.fromCharCode(65+i)+". "+choice;
+
+        button.onclick = () => {
+
+            if(!checked){
+                selected = i;
+
+                [...choices.children].forEach((el,j) => {
+                    el.classList.toggle("selected",j===i);
+                });
+            }
+
+        };
+
+        choices.appendChild(button);
+
+    });
+
+    document.getElementById("prev").onclick = () => {
+
+        if(current > 0){
+            current--;
+            page = 0;
+            quizIndex = 0;
+            selected = null;
+            checked = false;
+            save();
+            render();
+        }
+
+    };
+
+    const next = document.getElementById("next");
+
+    if(done){
+        next.disabled = false;
+        next.onclick = goNext;
+    }
+    else{
+
+        next.onclick = () => {
+
+            if(!checked){
+
+                if(selected === null){
+                    document.getElementById("feedback").innerHTML =
+                        '<div class="feedback bad">선택지를 먼저 골라 주세요.</div>';
+                    return;
+                }
+
+                checked = true;
+
+                let good = selected === l[4];
+
+                [...choices.children].forEach((el,i) => {
+
+                    if(i === l[4]){
+                        el.classList.add("correct");
+                    }
+                    else if(i === selected && !good){
+                        el.classList.add("wrong");
+                    }
+
+                });
+
+                document.getElementById("feedback").innerHTML =
+                    `<div class="feedback ${good?"good":"bad"}">
+                        <b>${good?"정답입니다! +10 XP 🎉":"아쉽지만 다시 확인해 보세요."}</b><br>
+                        ${l[5]}
+                    </div>`;
+
+                if(good){
+
+                    if(!completed.has(current)){
+                        completed.add(current);
+                        xp += 10;
+                        save();
+                    }
+
+                    next.textContent = "다음 레슨 →";
+                    next.disabled = false;
+                    updateStats();
+                    drawWorlds();
+                    next.onclick = goNext;
+
+                }
+                else{
+
+                    next.textContent = "다시 도전";
+                    next.disabled = false;
+
+                    next.onclick = () => {
+                        selected = null;
+                        checked = false;
+                        render();
+                    };
+
+                }
+
+            }
+
+        };
+
+    }
+
 }
-function goNext(){if(current<total-1){if(unlocked(current+1)){current++;selected=null;checked=false;save();render()}else{document.getElementById("feedback").innerHTML='<div class="feedback good">이 레슨을 완료했습니다. 다음 레슨이 열렸습니다.</div>'}}else{document.getElementById("lesson").innerHTML='<h2>🏆 모든 월드 정복!</h2><p>30개 레슨을 모두 완료했습니다. 프로세스 관리부터 Docker와 AWS까지 핵심 개념을 학습했습니다.</p><p>최종 경험치: '+xp+' XP</p><button class="primary" onclick="current=0;render()">처음부터 복습하기</button>'}}
+function goNext(){
+
+    if(current < total-1){
+
+        if(unlocked(current+1)){
+
+            current++;
+
+            // 다음 레슨을 첫 페이지부터 시작
+            page = 0;
+            quizIndex = 0;
+            selected = null;
+            checked = false;
+
+            save();
+            render();
+
+        }
+        else{
+
+            document.getElementById("feedback").innerHTML =
+                '<div class="feedback good">이 레슨을 완료했습니다. 다음 레슨이 열렸습니다.</div>';
+
+        }
+
+    }
+
+    else{
+
+        document.getElementById("lesson").innerHTML = `
+            <h2>🏆 모든 월드 정복!</h2>
+            <p>모든 레슨을 완료했습니다.</p>
+            <p>최종 경험치: ${xp} XP</p>
+            <button class="primary" onclick="current=0;page=0;quizIndex=0;render()">
+                처음부터 복습하기
+            </button>
+        `;
+
+    }
+
+}
 render();
 </script>
 </body></html>
