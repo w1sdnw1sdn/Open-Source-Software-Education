@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Linux Quest | 오픈소스와 리눅스 학습</title>
+<style>
+:root{--bg:#f5f7fb;--card:#fff;--ink:#172033;--muted:#68738a;--line:#e4e9f2;--blue:#4263eb;--blue2:#edf1ff;--green:#16845b;--red:#c43d4b;--gold:#f2b544}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
+header{background:linear-gradient(120deg,#172554,#334fbd);color:white;padding:28px 18px}
+.wrap{max-width:1050px;margin:auto;padding:0 16px}header h1{margin:0 0 6px;font-size:clamp(25px,4vw,38px)}header p{margin:0;color:#dce5ff}
+.stats{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}.pill{background:#ffffff1c;border:1px solid #ffffff30;border-radius:999px;padding:8px 13px;font-weight:650}
+main{padding:24px 0 50px}.layout{display:grid;grid-template-columns:300px 1fr;gap:18px;align-items:start}
+.panel,.lesson{background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:0 5px 20px #19284a0a}
+.panel{padding:16px;position:sticky;top:12px}.panel h2{font-size:17px;margin:2px 0 12px}
+.world{padding:12px;border:1px solid var(--line);border-radius:13px;margin:9px 0;cursor:pointer}.world.active{border-color:var(--blue);background:var(--blue2)}.world.locked{opacity:.48;cursor:not-allowed}
+.world strong{display:block}.world small{color:var(--muted)}.bar{height:7px;background:#edf0f6;border-radius:20px;overflow:hidden;margin-top:9px}.bar span{display:block;height:100%;background:var(--blue);width:0}
+.lesson{padding:clamp(18px,4vw,32px);min-height:480px}.eyebrow{font-size:13px;color:var(--blue);font-weight:800;letter-spacing:.04em}.lesson h2{font-size:clamp(23px,4vw,31px);margin:8px 0}.desc{color:var(--muted);line-height:1.65}
+.concept{background:#f6f8fc;border:1px solid var(--line);border-radius:14px;padding:17px;margin:20px 0;line-height:1.7}.concept h3{margin:0 0 8px;font-size:16px}.code{font-family:ui-monospace,Consolas,monospace;background:#172033;color:#e8edff;padding:10px 13px;border-radius:9px;display:block;overflow:auto;margin:9px 0}
+.question{margin-top:22px}.question h3{font-size:18px;line-height:1.5}.choices{display:grid;gap:9px;margin-top:14px}.choice{background:white;border:1.5px solid var(--line);border-radius:12px;padding:13px;text-align:left;font:inherit;cursor:pointer}.choice:hover{border-color:#9aabf8}.choice.selected{border-color:var(--blue);background:var(--blue2)}.choice.correct{border-color:var(--green);background:#eaf8f1}.choice.wrong{border-color:var(--red);background:#fff0f1}
+.feedback{padding:13px;border-radius:12px;margin-top:14px;line-height:1.55}.feedback.good{background:#eaf8f1;color:#116344}.feedback.bad{background:#fff0f1;color:#982b37}
+.actions{display:flex;justify-content:space-between;gap:10px;margin-top:22px;flex-wrap:wrap}button.primary{background:var(--blue);color:white;border:0;border-radius:11px;padding:12px 18px;font-weight:750;font-size:15px;cursor:pointer}button.primary:disabled{opacity:.4;cursor:not-allowed}.subtle{color:var(--muted);font-size:13px}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:0 16px 28px}
+@media(max-width:760px){.layout{grid-template-columns:1fr}.panel{position:static}.world-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.world{margin:0}.lesson{min-height:0}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<h1>🧭 Linux Quest</h1><p>오픈소스와 리눅스 핵심 개념을 퀘스트처럼 단계별로 학습해 보세요.</p>
+<div class="stats"><span class="pill">⭐ 경험치 <b id="xp">0</b> XP</span><span class="pill">🏅 완료 <b id="done">0</b> / 30 레슨</span><span class="pill">📈 진도 <b id="percent">0</b>%</span></div>
+</div></header>
+<main class="wrap"><div class="layout">
+<aside class="panel"><h2>학습 월드</h2><div class="world-list" id="worlds"></div><p class="subtle">앞 단계 레슨을 완료하면 다음 레슨이 열립니다. 학습 기록은 이 브라우저에 저장됩니다.</p></aside>
+<section class="lesson" id="lesson"></section>
+</div></main>
+<footer>학습 자료: 오픈소스와 리눅스 07, 10, 11, 12, 14, 15 강의자료를 바탕으로 구성한 복습용 학습 도구</footer>
+<script>
+const worlds=[
+{title:"프로세스와 사용자 관리",icon:"⚙️",lessons:[
+["프로세스란?","프로세스는 실행 중인 프로그램을 뜻합니다. 운영체제는 각 프로세스를 구분하고 실행 상태를 관리합니다.","PID는 무엇을 나타낼까요?",["프로세스 식별 번호","사용자 그룹 번호","파일 크기","네트워크 주소"],0,"각 프로세스에 부여되는 고유한 식별 번호가 PID(Process ID)입니다."],
+["부모·자식 프로세스","프로세스는 다른 프로세스를 생성할 수 있습니다. 생성한 프로세스는 부모, 생성된 프로세스는 자식 프로세스입니다.","PPID가 의미하는 것은?",["프로세스의 우선순위","부모 프로세스의 PID","프로세스가 사용한 메모리","사용자 이름"],1,"PPID는 Parent PID로, 해당 프로세스를 생성한 부모 프로세스의 ID입니다."],
+["프로세스 종류","데몬은 백그라운드에서 서비스를 제공하는 프로세스입니다. 고아 프로세스는 부모가 먼저 종료된 프로세스이고, 좀비 프로세스는 종료됐지만 프로세스 테이블에 정보가 남아 있는 상태입니다.","백그라운드에서 지속적으로 서비스를 제공하는 프로세스는?",["좀비 프로세스","데몬 프로세스","고아 프로세스","자식 프로세스"],1,"데몬(daemon)은 일반적으로 백그라운드에서 시스템 서비스를 제공합니다."],
+["프로세스 조회","ps는 실행 중인 프로세스 정보를 출력하고, pgrep은 이름 등으로 프로세스의 PID를 찾는 데 사용합니다.","현재 실행 중인 프로세스 목록을 확인하는 명령은?",["ps","mkdir","chmod","touch"],0,"ps 명령은 현재 실행 중인 프로세스의 정보를 출력합니다."],
+["프로세스 종료","kill은 PID를 이용해 프로세스에 종료 시그널을 보냅니다. pkill은 프로세스 이름 등을 기준으로 대상을 지정할 수 있습니다.","PID가 763인 프로세스에 종료 시그널을 보내는 명령은?",["kill 763","ps 763","pgrep 763","run 763"],0,"kill 763처럼 PID를 지정해 프로세스에 시그널을 보낼 수 있습니다."]]},
+{title:"Git과 GitHub",icon:"🌿",lessons:[
+["버전 관리란?","버전 관리는 파일의 변경 이력을 기록하고 이전 상태를 확인하거나 복원할 수 있게 해줍니다. Git은 대표적인 분산 버전 관리 시스템입니다.","Git의 주요 목적은?",["프로그램 실행 속도 향상","파일 변경 이력 관리","네트워크 주소 설정","이미지 편집"],1,"Git은 소스 코드 등의 변경 이력을 관리하는 버전 관리 시스템입니다."],
+["로컬·원격 저장소","로컬 저장소는 내 컴퓨터에 있는 저장소이고, 원격 저장소는 네트워크를 통해 접근하는 저장소입니다. GitHub는 Git 저장소를 호스팅하는 서비스입니다.","내 컴퓨터에 있는 저장소는?",["원격 저장소","로컬 저장소","브랜치","커밋"],1,"로컬 저장소는 작업 중인 컴퓨터에 위치한 저장소입니다."],
+["저장소 복제","git clone은 원격 저장소의 내용을 로컬 컴퓨터로 복제합니다.","원격 저장소를 처음 내려받을 때 사용하는 명령은?",["git push","git clone","git commit","git merge"],1,"git clone은 저장소를 복제해 로컬 작업 환경을 만듭니다."],
+["커밋과 푸시","git add로 변경 파일을 스테이징 영역에 올리고, git commit으로 로컬 저장소에 기록합니다. git push는 로컬 커밋을 원격 저장소에 전송합니다.","변경 내용을 로컬 저장소에 기록하는 명령은?",["git pull","git push","git commit","git clone"],2,"git commit은 스테이징된 변경 사항을 로컬 저장소의 이력으로 기록합니다."],
+["풀·브랜치·병합","git pull은 원격 저장소의 변경 사항을 가져와 통합합니다. 브랜치는 작업 흐름을 분리하고, merge는 브랜치의 변경 사항을 합칩니다.","서로 다른 브랜치의 변경 사항을 합치는 명령은?",["git merge","git add","git status","git clone"],0,"git merge는 다른 브랜치의 변경 이력을 현재 브랜치에 통합합니다."]]},
+{title:"VSCode 개발 환경",icon:"💻",lessons:[
+["IDE와 편집기","IDE는 코드 편집, 빌드, 디버깅 등 개발에 필요한 기능을 통합한 환경입니다. VSCode는 확장 기능을 통해 개발 환경을 구성할 수 있는 코드 편집기입니다.","VSCode에서 C 개발 기능을 확장하는 주요 방법은?",["확장 기능 설치","파일 이름 변경","휴지통 비우기","화면 해상도 변경"],0,"VSCode는 확장 기능을 설치해 언어별 개발 환경을 구성할 수 있습니다."],
+["개발 환경 구성","C 프로그램을 빌드하려면 편집기뿐 아니라 GCC와 같은 컴파일러도 필요합니다. VSCode는 편집과 개발 도구 연결을 담당합니다.","C 소스 코드를 기계어로 번역하는 도구는?",["GitHub","GCC","Netplan","Docker Hub"],1,"GCC는 C 등의 소스 코드를 컴파일하는 도구 모음입니다."],
+["GCC 설치","강의자료에서는 Ubuntu 환경에서 build-essential 패키지를 설치해 GCC 개발 도구를 준비합니다.","Ubuntu에서 build-essential을 설치하는 명령은?",["sudo apt install build-essential","git install gcc","docker pull gcc","ps install gcc"],0,"강의자료의 설치 명령은 sudo apt install build-essential 입니다."],
+["워크스페이스","VSCode 워크스페이스는 VSCode로 작업하는 폴더를 뜻합니다. 프로젝트 파일을 한 폴더에 모아 관리할 수 있습니다.","강의자료에서 워크스페이스의 의미는?",["작업하는 폴더","실행 중인 프로세스","원격 저장소 주소","컴파일 결과 파일"],0,"워크스페이스는 VSCode로 작업하는 폴더입니다."],
+["컴파일러 설치 확인","터미널에서 gcc를 실행했을 때 입력 파일이 없다는 오류가 표시되더라도, gcc 명령 자체가 실행된다면 설치 여부를 확인하는 단서가 됩니다.","gcc 실행 결과 'no input files'가 출력된다면 무엇을 의미할 수 있나요?",["GCC 명령을 실행할 수 있음","Git 저장소가 삭제됨","네트워크가 끊김","Docker가 실행 중임"],0,"입력 파일이 없다는 메시지는 gcc 실행 파일이 동작했다는 뜻이므로 설치 확인에 활용할 수 있습니다."]]},
+{title:"GCC와 디버깅",icon:"🛠️",lessons:[
+["GCC란?","GCC는 GNU Compiler Collection의 약자입니다. C 언어용 컴파일러로 시작했으며 현재는 여러 프로그래밍 언어를 지원합니다.","GCC 명령의 기본 이름은?",["gcc","gdb","git","g++만 가능"],0,"강의자료에서는 gcc 명령으로 GCC 컴파일러를 사용한다고 설명합니다."],
+["전처리 단계","gcc -E는 전처리 결과를 출력합니다. 전처리 결과 파일의 확장자는 보통 .i입니다.","전처리 단계만 수행하는 옵션은?",["-S","-c","-E","-o"],2,"-E 옵션은 전처리 단계까지만 수행합니다."],
+["컴파일·어셈블","gcc -S는 어셈블리 코드(.s)를 만들고, gcc -c는 오브젝트 파일(.o)을 생성합니다.","오브젝트 파일(.o)을 생성하는 옵션은?",["-E","-c","-S","-g"],1,"-c 옵션은 소스 파일을 오브젝트 파일로 컴파일·어셈블하고 링크는 하지 않습니다."],
+["링크와 출력 이름","링크 단계에서는 오브젝트 파일과 필요한 라이브러리를 연결해 실행 파일을 만듭니다. -o 옵션으로 출력 파일 이름을 지정할 수 있습니다.","실행 파일 이름을 지정하는 GCC 옵션은?",["-o","-E","-S","-c"],0,"예: gcc main.c -o app 에서 -o app이 출력 파일 이름을 지정합니다."],
+["GDB 기초","GDB는 프로그램을 디버깅하는 도구입니다. b는 중단점 설정, r은 실행, c는 계속 실행에 사용됩니다.","GDB에서 중단점을 설정하는 명령은?",["r","c","b","q"],2,"b는 breakpoint를 설정하는 명령입니다."]]},
+{title:"리눅스 네트워크와 서비스",icon:"🌐",lessons:[
+["Netplan","Ubuntu의 netplan은 네트워크 설정을 관리합니다. 설정 파일은 /etc/netplan/ 아래의 YAML 파일입니다.","강의자료에서 소개한 netplan 설정 파일 위치는?",["/etc/netplan/*.yaml","/var/www/html","/home/bin","/usr/gcc"],0,"netplan 설정 정보는 /etc/netplan/*.yaml 파일에 저장됩니다."],
+["렌더러와 적용","렌더러는 netplan 설정을 실제 네트워크 인터페이스에 적용하는 구성 요소입니다. 예로 NetworkManager와 networkd가 있습니다.","다음 중 강의자료에 나온 렌더러는?",["NetworkManager","GCC","GDB","GitHub"],0,"NetworkManager와 networkd는 netplan에서 사용할 수 있는 렌더러 예시입니다."],
+["MySQL 설치","강의자료에서는 Ubuntu에서 mysql-server 패키지를 설치해 MySQL 서버를 구성합니다.","MySQL 서버 설치 명령은?",["sudo apt install -y mysql-server","sudo apt install gcc","git clone mysql","docker build mysql"],0,"강의자료의 설치 명령은 sudo apt install -y mysql-server 입니다."],
+["데이터베이스 권한","SQL의 CREATE DATABASE는 데이터베이스 생성, CREATE USER는 사용자 생성, GRANT는 권한 부여에 사용합니다.","사용자에게 데이터베이스 권한을 부여하는 SQL 명령은?",["GRANT","SELECT","SHOW","DROP"],0,"GRANT 문은 사용자에게 권한을 부여합니다."],
+["Apache 웹 서비스","Apache 웹 서버의 기본 웹 문서 위치 예시로 /var/www/html/index.html이 사용됩니다.","강의자료에서 소개한 기본 웹 문서 경로는?",["/var/www/html/index.html","/etc/netplan/index.html","/home/mysql/index.html","/usr/bin/index.html"],0,"Apache2의 기본 웹 문서 경로 예시가 /var/www/html/index.html입니다."]]},
+{title:"Docker와 AWS",icon:"☁️",lessons:[
+["Docker란?","Docker는 애플리케이션과 실행 환경을 컨테이너로 패키징하고 실행할 수 있게 해줍니다. 컨테이너는 격리된 실행 환경입니다.","Docker 컨테이너를 가장 잘 설명한 것은?",["격리된 실행 환경","Git의 원격 저장소","C 컴파일 단계","네트워크 설정 파일"],0,"컨테이너는 애플리케이션을 격리된 환경에서 실행하는 단위입니다."],
+["이미지와 컨테이너","이미지는 컨테이너를 생성하는 데 필요한 파일과 실행 환경을 담습니다. Docker Hub는 이미지를 공유하는 저장소 서비스입니다.","컨테이너를 생성할 때 기반이 되는 것은?",["이미지","PID","브랜치","YAML 렌더러"],0,"이미지는 컨테이너를 만들기 위한 파일 시스템과 실행 환경 등을 포함합니다."],
+["Dockerfile","Dockerfile은 이미지 생성 방법을 기술합니다. FROM은 기반 이미지, RUN은 빌드 중 명령 실행, WORKDIR은 작업 디렉터리, CMD는 기본 실행 명령 등을 지정합니다.","Dockerfile에서 기반 이미지를 지정하는 명령은?",["FROM","RUN","VOLUME","EXPOSE"],0,"FROM은 새 이미지의 기반이 되는 이미지를 지정합니다."],
+["컨테이너 실행 옵션","docker run -d는 백그라운드 실행, -p는 포트 연결, -v는 볼륨 연결에 사용됩니다.","호스트와 컨테이너의 포트를 연결하는 옵션은?",["-p","-v","-d","-it"],0,"-p 옵션으로 호스트 포트와 컨테이너 포트를 연결합니다."],
+["AWS EC2","AWS EC2는 클라우드에서 가상 서버 인스턴스를 제공하는 서비스입니다. 인스턴스 생성 과정에서 키 페어를 설정할 수 있습니다.","EC2 인스턴스의 성격을 가장 잘 설명한 것은?",["클라우드 가상 머신","소스 코드 편집기","데이터베이스 쿼리","Git 브랜치"],0,"EC2 인스턴스는 AWS 클라우드에서 실행되는 가상 서버입니다."]]}
+];
+let completed=new Set(JSON.parse(localStorage.getItem("lq_done")||"[]"));
+let xp=Number(localStorage.getItem("lq_xp")||0);
+let current=Number(localStorage.getItem("lq_current")||0);
+let selected=null,checked=false;
+const total=worlds.reduce((n,w)=>n+w.lessons.length,0);
+const flat=[];worlds.forEach((w,wi)=>w.lessons.forEach((l,li)=>flat.push({w,wi,li,l,id:flat.length})));
+function save(){localStorage.setItem("lq_done",JSON.stringify([...completed]));localStorage.setItem("lq_xp",xp);localStorage.setItem("lq_current",current)}
+function unlocked(id){return id===0||completed.has(id-1)||completed.has(id)}
+function updateStats(){document.getElementById("xp").textContent=xp;document.getElementById("done").textContent=completed.size;document.getElementById("percent").textContent=Math.round(completed.size/total*100)}
+function drawWorlds(){
+ const root=document.getElementById("worlds");root.innerHTML="";
+ worlds.forEach((w,i)=>{let start=flat.findIndex(x=>x.wi===i),count=w.lessons.length,done=flat.filter(x=>x.wi===i&&completed.has(x.id)).length,open=unlocked(start);
+ let el=document.createElement("div");el.className="world"+(flat[current].wi===i?" active":"")+(open?"":" locked");
+ el.innerHTML=`<strong>${w.icon} ${w.title}</strong><small>${done}/${count} 레슨 완료 ${open?"":"· 잠김"}</small><div class="bar"><span style="width:${done/count*100}%"></span></div>`;
+ el.onclick=()=>{if(open){current=start;selected=null;checked=false;save();render()}};root.appendChild(el);
+ });
+}
+function render(){
+ current=Math.max(0,Math.min(total-1,current));let item=flat[current],l=item.l;
+ drawWorlds();updateStats();
+ let done=completed.has(current);
+ document.getElementById("lesson").innerHTML=`
+ <div class="eyebrow">WORLD ${item.wi+1} · LESSON ${item.li+1} / ${item.w.lessons.length}</div>
+ <h2>${item.w.icon} ${l[0]}</h2><p class="desc">핵심 개념을 읽고 문제를 풀어 다음 레슨으로 이동하세요.</p>
+ <div class="concept"><h3>📘 핵심 개념</h3>${l[1]}${l[1].match(/(sudo |git |gcc |docker |kill |ps |pgrep |netplan )/) ? "" : ""}</div>
+ <div class="question"><div class="eyebrow">QUIZ · 정답을 선택하세요</div><h3>${l[2]}</h3><div class="choices" id="choices"></div><div id="feedback"></div></div>
+ <div class="actions"><button class="primary" id="prev" ${current===0?"disabled":""}>← 이전 레슨</button><button class="primary" id="next" disabled>${done?"다음 레슨 →":"정답 확인"}</button></div>
+ <p class="subtle">${done?"이 레슨은 완료했습니다. 다시 풀어 복습할 수 있습니다.":"정답을 맞히면 10 XP를 얻고 다음 레슨이 열립니다."}</p>`;
+ const choices=document.getElementById("choices");
+ l[3].forEach((c,i)=>{let b=document.createElement("button");b.className="choice";b.textContent=String.fromCharCode(65+i)+". "+c;b.onclick=()=>{if(!checked){selected=i;[...choices.children].forEach((x,j)=>x.classList.toggle("selected",j===i))}};choices.appendChild(b)});
+ document.getElementById("prev").onclick=()=>{if(current>0){current--;selected=null;checked=false;save();render()}};
+ const next=document.getElementById("next");
+ if(done){next.disabled=false;next.onclick=goNext}
+ else next.onclick=()=>{if(!checked){if(selected===null){document.getElementById("feedback").innerHTML='<div class="feedback bad">선택지를 먼저 골라 주세요.</div>';return}
+ checked=true;let good=selected===l[4];[...choices.children].forEach((x,j)=>{if(j===l[4])x.classList.add("correct");else if(j===selected&&!good)x.classList.add("wrong")});
+ document.getElementById("feedback").innerHTML=`<div class="feedback ${good?"good":"bad"}"><b>${good?"정답입니다! +10 XP 🎉":"아쉽지만 다시 확인해 보세요."}</b><br>${l[5]}</div>`;
+ if(good){if(!completed.has(current)){completed.add(current);xp+=10;save()}next.textContent="다음 레슨 →";next.disabled=false;updateStats();drawWorlds();next.onclick=goNext}else{next.textContent="다시 도전";next.disabled=false;next.onclick=()=>{selected=null;checked=false;render()}}}};
+}
+function goNext(){if(current<total-1){if(unlocked(current+1)){current++;selected=null;checked=false;save();render()}else{document.getElementById("feedback").innerHTML='<div class="feedback good">이 레슨을 완료했습니다. 다음 레슨이 열렸습니다.</div>'}}else{document.getElementById("lesson").innerHTML='<h2>🏆 모든 월드 정복!</h2><p>30개 레슨을 모두 완료했습니다. 프로세스 관리부터 Docker와 AWS까지 핵심 개념을 학습했습니다.</p><p>최종 경험치: '+xp+' XP</p><button class="primary" onclick="current=0;render()">처음부터 복습하기</button>'}}
+render();
+</script>
+</body></html>
