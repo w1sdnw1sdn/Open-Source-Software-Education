@@ -575,12 +575,143 @@ example:"nm message\n→ 심볼 확인\n\nstrip message\n→ 심볼 제거\n\nEL
 
 ]
 },
-{title:"리눅스 네트워크와 서비스",icon:"🌐",lessons:[
-["Netplan","Ubuntu의 netplan은 네트워크 설정을 관리합니다. 설정 파일은 /etc/netplan/ 아래의 YAML 파일입니다.","강의자료에서 소개한 netplan 설정 파일 위치는?",["/etc/netplan/*.yaml","/var/www/html","/home/bin","/usr/gcc"],0,"netplan 설정 정보는 /etc/netplan/*.yaml 파일에 저장됩니다."],
-["렌더러와 적용","렌더러는 netplan 설정을 실제 네트워크 인터페이스에 적용하는 구성 요소입니다. 예로 NetworkManager와 networkd가 있습니다.","다음 중 강의자료에 나온 렌더러는?",["NetworkManager","GCC","GDB","GitHub"],0,"NetworkManager와 networkd는 netplan에서 사용할 수 있는 렌더러 예시입니다."],
-["MySQL 설치","강의자료에서는 Ubuntu에서 mysql-server 패키지를 설치해 MySQL 서버를 구성합니다.","MySQL 서버 설치 명령은?",["sudo apt install -y mysql-server","sudo apt install gcc","git clone mysql","docker build mysql"],0,"강의자료의 설치 명령은 sudo apt install -y mysql-server 입니다."],
-["데이터베이스 권한","SQL의 CREATE DATABASE는 데이터베이스 생성, CREATE USER는 사용자 생성, GRANT는 권한 부여에 사용합니다.","사용자에게 데이터베이스 권한을 부여하는 SQL 명령은?",["GRANT","SELECT","SHOW","DROP"],0,"GRANT 문은 사용자에게 권한을 부여합니다."],
-["Apache 웹 서비스","Apache 웹 서버의 기본 웹 문서 위치 예시로 /var/www/html/index.html이 사용됩니다.","강의자료에서 소개한 기본 웹 문서 경로는?",["/var/www/html/index.html","/etc/netplan/index.html","/home/mysql/index.html","/usr/bin/index.html"],0,"Apache2의 기본 웹 문서 경로 예시가 /var/www/html/index.html입니다."]]},
+{
+title:"리눅스 네트워크와 서비스",
+icon:"🌐",
+lessons:[
+
+[
+"Ubuntu 네트워크와 Netplan",
+"Ubuntu에서는 Netplan을 이용하여 네트워크 설정을 관리합니다. 네트워크 설정 정보는 /etc/netplan/ 디렉터리 아래의 YAML 파일에 저장됩니다.",
+"Ubuntu에서 네트워크 설정을 관리하는 도구는?",
+["Netplan","GCC","GDB","Docker"],
+0,
+"Netplan은 Ubuntu에서 네트워크 설정을 관리하기 위해 사용하는 도구입니다.",
+[
+{
+heading:"리눅스 네트워크 구조",
+content:"리눅스에서 네트워크를 사용하려면 네트워크 인터페이스에 IP 주소 등의 설정이 필요합니다. 네트워크 인터페이스는 컴퓨터가 네트워크에 연결될 수 있도록 하는 장치 또는 논리적인 연결 지점을 의미합니다.\n\nUbuntu에서는 Netplan을 이용하여 네트워크 설정을 관리합니다. Netplan은 설정 정보를 YAML 파일에 저장하고, 이를 실제 네트워크 인터페이스에 적용하도록 합니다.\n\n따라서 네트워크에 문제가 발생했을 때는 설정 파일의 위치와 현재 인터페이스의 상태를 확인하는 것이 중요합니다.",
+example:"ip addr\n→ 네트워크 인터페이스와 IP 주소 확인\n\ncd /etc/netplan/\n→ Netplan 설정 디렉터리로 이동\n\nls\n→ 설정 파일 목록 확인"
+},
+{
+heading:"Netplan 설정 파일",
+content:"Netplan의 설정 파일은 /etc/netplan/ 디렉터리 아래에 있는 YAML 파일입니다. 강의자료에서는 01-network-manager-all.yaml이라는 파일을 예시로 사용합니다.\n\nYAML 파일에는 네트워크 버전과 렌더러 등의 설정 정보가 들어갑니다. 강의자료의 기본 설정에서는 version이 2이고 renderer가 NetworkManager로 지정되어 있습니다.\n\n렌더러(Renderer)는 Netplan에 저장된 설정 정보를 실제 네트워크 인터페이스에 적용하는 구성 요소입니다. 대표적인 예로 NetworkManager와 networkd가 있습니다.",
+example:"/etc/netplan/01-network-manager-all.yaml\n\nnetwork:\n  version: 2\n  renderer: NetworkManager"
+}
+],
+[
+{q:"Ubuntu에서 네트워크 설정을 관리하는 도구는?",choices:["Netplan","GCC","GDB","MySQL"],answer:0,explanation:"Netplan은 Ubuntu의 네트워크 설정을 관리하는 도구입니다."},
+{q:"Netplan 설정 파일이 저장되는 디렉터리는?",choices:["/var/www/html","/etc/netplan/","/home/mysql/","/usr/bin/"],answer:1,explanation:"Netplan 설정 파일은 /etc/netplan/ 디렉터리 아래의 YAML 파일입니다."},
+{q:"강의자료에서 소개한 Netplan 설정 파일의 형식은?",choices:["HTML","C","YAML","SQL"],answer:2,explanation:"Netplan은 YAML 형식의 파일에 네트워크 설정 정보를 저장합니다."}
+]
+],
+
+[
+"Netplan 설정과 적용",
+"Netplan에서는 YAML 파일을 수정하여 IP 주소, 게이트웨이, DNS 서버 등을 설정할 수 있습니다. 설정을 수정한 후에는 sudo netplan apply 명령어를 실행해야 변경 사항이 적용됩니다.",
+"Netplan 설정 파일을 수정한 뒤 설정을 실제로 적용하는 명령어는?",
+["sudo netplan apply","sudo apt update","sudo systemctl stop","sudo gcc"],
+0,
+"netplan apply는 수정한 YAML 설정을 실제 네트워크 인터페이스에 적용합니다.",
+[
+{
+heading:"렌더러와 네트워크 인터페이스",
+content:"Netplan은 설정 정보를 실제 네트워크 인터페이스에 적용하기 위해 렌더러를 사용합니다. 강의자료에서는 NetworkManager와 networkd를 대표적인 렌더러로 소개합니다.\n\nNetworkManager는 네트워크 연결을 관리하는 도구이며, networkd는 systemd에서 제공하는 네트워크 관리 서비스입니다.\n\n강의자료의 실습에서는 enp0s8이라는 네트워크 인터페이스를 사용합니다. ip addr 명령어를 입력하면 인터페이스의 IP 주소와 네트워크 상태를 확인할 수 있습니다.",
+example:"ip addr\n\n→ enp0s8 인터페이스 확인\n\nrenderer: NetworkManager\n\n→ 사용할 렌더러 지정"
+},
+{
+heading:"YAML 파일을 이용한 고정 IP 설정",
+content:"강의자료에서는 enp0s8 인터페이스에 고정 IP 주소를 설정하는 예시를 보여줍니다. addresses에는 인터페이스에 할당할 IP 주소를 작성하고, gateway4에는 게이트웨이 주소를 지정합니다.\n\nnameservers에는 DNS 서버 주소를 작성합니다. 예시에서는 8.8.8.8과 8.8.9.9를 사용합니다.\n\nYAML 파일을 수정한 뒤에는 반드시 sudo netplan apply 명령어를 실행해야 합니다. 이후 ip addr 명령어로 설정한 IP 주소가 실제로 적용되었는지 확인할 수 있습니다.",
+example:"network:\n  version: 2\n  renderer: NetworkManager\n  ethernets:\n    enp0s8:\n      addresses:\n        - 192.168.56.101/24\n      gateway4: 192.168.56.1\n      nameservers:\n        addresses: [8.8.8.8, 8.8.9.9]\n\nsudo netplan apply\nip addr"
+}
+],
+[
+{q:"Netplan에서 실제 네트워크 설정을 적용하는 구성 요소는?",choices:["렌더러","컴파일러","링커","디버거"],answer:0,explanation:"렌더러는 Netplan에 저장된 설정 정보를 실제 네트워크 인터페이스에 적용합니다."},
+{q:"YAML 설정에서 IP 주소를 지정하는 항목은?",choices:["renderer","addresses","version","nameservers"],answer:1,explanation:"addresses 항목에는 네트워크 인터페이스에 할당할 IP 주소를 작성합니다."},
+{q:"Netplan 설정 파일을 수정한 후 실행해야 하는 명령어는?",choices:["sudo netplan apply","sudo apt remove","sudo systemctl disable","sudo docker run"],answer:0,explanation:"sudo netplan apply 명령어를 실행해야 수정한 YAML 설정이 실제 네트워크에 적용됩니다."}
+]
+],
+
+[
+"MySQL 설치와 접속",
+"MySQL은 데이터를 데이터베이스에 저장하고 관리하는 데이터베이스 관리 시스템입니다. Ubuntu에서는 mysql-server 패키지를 설치하고 systemctl을 이용하여 서비스를 활성화할 수 있습니다.",
+"Ubuntu에서 MySQL 서버를 설치하는 명령어는?",
+["sudo apt install -y mysql-server","sudo apt install gcc","sudo apt install apache2","sudo docker build mysql"],
+0,
+"강의자료에서는 sudo apt install -y mysql-server 명령어를 이용하여 MySQL 서버를 설치합니다.",
+[
+{
+heading:"MySQL과 데이터베이스 서버",
+content:"MySQL은 데이터를 저장하고 관리하기 위한 데이터베이스 관리 시스템입니다. 데이터베이스 서버는 외부에서 전달된 데이터 요청을 받아 데이터베이스에서 필요한 정보를 찾고 결과를 반환합니다.\n\nUbuntu에서는 apt 패키지 관리자를 이용하여 MySQL 서버를 설치할 수 있습니다. 설치 전에는 sudo apt update 명령어로 패키지 정보를 최신 상태로 갱신합니다.\n\n설치가 끝나면 systemctl 명령어를 이용하여 MySQL 서비스가 시스템 시작 시 자동으로 활성화되도록 설정할 수 있습니다.",
+example:"sudo apt update\n\nsudo apt install -y mysql-server\n\nsudo systemctl enable mysql"
+},
+{
+heading:"MySQL 접속과 버전 확인",
+content:"MySQL 서버를 설치한 뒤에는 mysql 명령어를 이용하여 데이터베이스에 접속할 수 있습니다. -u 옵션은 접속할 사용자를 지정하며, -p 옵션은 비밀번호를 입력할 수 있도록 합니다.\n\n강의자료에서는 sudo mysql -u root 명령어를 사용하여 root 계정으로 접속합니다. root는 데이터베이스 관리자 계정으로 데이터베이스와 사용자를 관리할 수 있습니다.\n\nMySQL에 접속한 뒤에는 SHOW VARIABLES LIKE \"%version%\" 명령어를 이용하여 버전 정보를 확인할 수 있습니다.",
+example:"sudo mysql -u root\n\n→ MySQL 접속\n\nSHOW VARIABLES LIKE \"%version%\";\n\n→ MySQL 버전 정보 확인\n\nexit;\n→ MySQL 종료"
+}
+],
+[
+{q:"Ubuntu에서 MySQL 서버를 설치하는 패키지는?",choices:["mysql-server","apache2","build-essential","netplan"],answer:0,explanation:"mysql-server 패키지를 설치하면 Ubuntu에서 MySQL 서버를 구성할 수 있습니다."},
+{q:"MySQL 서비스가 시스템 시작 시 자동으로 활성화되도록 설정하는 명령어는?",choices:["sudo systemctl enable mysql","sudo systemctl stop mysql","sudo apt remove mysql","sudo netplan apply"],answer:0,explanation:"systemctl enable mysql은 시스템이 시작될 때 MySQL 서비스가 자동으로 활성화되도록 설정합니다."},
+{q:"MySQL 접속 명령어에서 -u 옵션의 역할은?",choices:["접속할 사용자 지정","데이터베이스 삭제","서버 종료","테이블 생성"],answer:0,explanation:"-u 옵션 뒤에 MySQL에 접속할 사용자 이름을 지정합니다."}
+]
+],
+
+[
+"MySQL 데이터베이스와 권한",
+"MySQL에서는 SQL 명령어를 사용하여 데이터베이스와 사용자를 생성하고 관리할 수 있습니다. CREATE DATABASE는 데이터베이스 생성, CREATE USER는 사용자 생성, GRANT는 권한 부여에 사용합니다.",
+"사용자에게 특정 데이터베이스에 대한 권한을 부여하는 명령어는?",
+["CREATE DATABASE","CREATE USER","GRANT","SHOW DATABASES"],
+2,
+"GRANT 명령어는 특정 사용자에게 데이터베이스에 대한 권한을 부여합니다.",
+[
+{
+heading:"데이터베이스와 사용자 생성",
+content:"MySQL에 접속한 뒤에는 SQL 명령어를 이용하여 데이터베이스를 관리할 수 있습니다. CREATE DATABASE는 새로운 데이터베이스를 생성하는 명령어입니다.\n\n예를 들어 CREATE DATABASE tux_db;를 입력하면 tux_db라는 데이터베이스가 생성됩니다.\n\nCREATE USER는 새로운 사용자를 생성하는 명령어입니다. 사용자 이름뿐 아니라 접속할 수 있는 호스트와 비밀번호도 함께 지정합니다. 강의자료에서는 로컬에서 접속할 tux 사용자를 생성하는 예시를 소개합니다.",
+example:"CREATE DATABASE tux_db;\n\nCREATE USER 'tux'@'localhost'\nIDENTIFIED BY 'tux';\n\n→ tux_db 데이터베이스 생성\n→ localhost에서 접속할 tux 사용자 생성"
+},
+{
+heading:"권한 부여와 확인",
+content:"데이터베이스를 생성하고 사용자를 만들었다면 해당 사용자가 데이터베이스를 사용할 수 있도록 권한을 부여해야 합니다.\n\nGRANT ALL PRIVILEGES ON tux_db.* TO tux@localhost; 명령어는 로컬에서 접속하는 tux 사용자에게 tux_db 데이터베이스의 모든 테이블에 대한 모든 권한을 부여합니다.\n\nSHOW GRANTS FOR tux@localhost; 명령어를 사용하면 해당 사용자가 가진 권한을 확인할 수 있습니다. 또한 SHOW DATABASES;를 입력하면 현재 생성된 데이터베이스 목록을 확인할 수 있습니다.",
+example:"GRANT ALL PRIVILEGES ON tux_db.*\nTO tux@localhost;\n\nSHOW GRANTS FOR tux@localhost;\n\nSHOW DATABASES;"
+}
+],
+[
+{q:"새로운 데이터베이스를 생성하는 SQL 명령어는?",choices:["CREATE USER","CREATE DATABASE","GRANT","SHOW GRANTS"],answer:1,explanation:"CREATE DATABASE는 새로운 데이터베이스를 생성하는 명령어입니다."},
+{q:"MySQL에서 새로운 사용자를 생성하는 명령어는?",choices:["CREATE USER","CREATE DATABASE","SHOW DATABASES","SELECT"],answer:0,explanation:"CREATE USER는 사용자 이름과 접속 호스트, 비밀번호 등을 지정하여 사용자를 생성합니다."},
+{q:"사용자에게 데이터베이스 권한을 부여하는 SQL 명령어는?",choices:["SHOW","SELECT","GRANT","USE"],answer:2,explanation:"GRANT는 특정 사용자에게 데이터베이스 또는 테이블에 대한 권한을 부여합니다."}
+]
+],
+
+[
+"Apache 웹 서버 구축",
+"Apache2는 웹 서비스를 운영하기 위한 HTTP 서버 소프트웨어입니다. Ubuntu에서 Apache2를 설치하고 실행하면 웹 브라우저를 통해 서버의 웹페이지에 접속할 수 있습니다.",
+"Apache2의 기본 웹 문서가 저장되는 디렉터리는?",
+["/etc/netplan","/var/www/html","/home/mysql","/usr/bin"],
+1,
+"강의자료에서는 Apache2의 웹 문서가 /var/www/html 디렉터리에 저장되는 예시를 보여줍니다.",
+[
+{
+heading:"Apache2와 웹 서버",
+content:"웹 서버(Web Server)는 웹 서비스나 홈페이지를 운영하기 위해 필요한 서버입니다. 웹 브라우저에서 특정 주소로 접속하면 웹 서버가 요청을 받아 웹페이지를 전달합니다.\n\nApache는 HTTP 서버를 개발하고 운영할 수 있도록 지원하는 오픈소스 소프트웨어입니다. Ubuntu에서는 apache2 패키지를 설치하여 Apache 웹 서버를 구성할 수 있습니다.\n\n강의자료에서는 sudo apt update 명령어로 패키지 정보를 갱신한 뒤 sudo apt install -y apache2 명령어로 Apache2를 설치합니다.",
+example:"sudo apt update\n\nsudo apt install -y apache2\n\napache2 -v\n\n→ Apache 버전 확인"
+},
+{
+heading:"웹페이지 확인과 수정",
+content:"Apache2를 설치한 뒤에는 서버의 IP 주소를 확인하고 웹 브라우저에서 해당 주소로 접속하여 웹페이지가 정상적으로 표시되는지 확인할 수 있습니다.\n\nApache의 기본 웹 문서는 /var/www/html 디렉터리에 저장됩니다. 강의자료에서는 이 디렉터리 안에 있는 index.html 파일이 처음 표시되는 웹페이지를 구성한다고 설명합니다.\n\n웹페이지를 수정하려면 해당 디렉터리로 이동하여 index.html 파일을 편집하면 됩니다. 수정한 뒤에는 브라우저에서 서버의 주소로 접속하여 변경된 내용을 확인할 수 있습니다.",
+example:"cd /var/www/html\n\nls\n\n→ index.html 확인\n\nsudo vi index.html\n\n→ 웹페이지 수정\n\ncat index.html\n→ 파일 내용 확인"
+}
+],
+[
+{q:"Apache2의 주요 역할은 무엇일까요?",choices:["HTTP 웹 서버 운영","C 프로그램 컴파일","데이터베이스 사용자 생성","네트워크 설정 파일 관리"],answer:0,explanation:"Apache2는 HTTP 서버를 개발하고 웹 서비스를 운영하는 데 사용하는 오픈소스 소프트웨어입니다."},
+{q:"Ubuntu에서 Apache2를 설치하는 명령어는?",choices:["sudo apt install -y apache2","sudo apt install mysql-server","sudo netplan apply","sudo gcc apache2"],answer:0,explanation:"강의자료에서는 apt install 명령어로 apache2 패키지를 설치합니다."},
+{q:"Apache2의 기본 웹 문서가 저장되는 디렉터리는?",choices:["/etc/netplan","/var/www/html","/home/mysql","/usr/gcc"],answer:1,explanation:"/var/www/html 디렉터리에는 기본 웹페이지를 구성하는 index.html 등의 파일이 저장됩니다."}
+]
+]
+
+]
+},
 {
 title:"Docker와 AWS",
 icon:"🐳",
