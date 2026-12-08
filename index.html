@@ -27,7 +27,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:0 16px 28px}
 <body>
 <header><div class="wrap">
 <h1>🧭 Linux Quest</h1><p>오픈소스와 리눅스 핵심 개념을 퀘스트처럼 단계별로 학습해 보세요.</p>
-<div class="stats"><span class="pill">⭐ 경험치 <b id="xp">0</b> XP</span><span class="pill">🏅 완료 <b id="done">0</b> / 30 레슨</span><span class="pill">📈 진도 <b id="percent">0</b>%</span></div>
+<div class="stats"><span class="pill">⭐ 경험치 <b id="xp">0</b> XP</span><span class="pill">🏅 완료 <b id="done">0</b> / <b id="total">34</b> 레슨</span><span class="pill">📈 진도 <b id="percent">0</b>%</span></div>
 </div></header>
 <main class="wrap"><div class="layout">
 <aside class="panel"><h2>학습 월드</h2><div class="world-list" id="worlds"></div><p class="subtle">앞 단계 레슨을 완료하면 다음 레슨이 열립니다. 학습 기록은 이 브라우저에 저장됩니다.</p></aside>
@@ -166,6 +166,40 @@ example:"pgrep firefox → 종료 대상의 PID 확인\npkill firefox → firefo
 {q:"kill 명령어의 기본적인 역할을 가장 정확하게 설명한 것은?",choices:["파일을 삭제한다","프로세스에 시그널을 보낸다","프로세스를 복제한다","사용자를 생성한다"],answer:1,explanation:"kill은 프로세스에 시그널을 보내는 명령어이며, 기본 시그널은 일반적으로 SIGTERM입니다."}
 ]
 ]
+
+[
+"사진 연습문제: 프로세스와 사용자 관리",
+"교재 7장 연습문제를 정리했습니다. 프로세스의 개념과 상태, 조회·모니터링 명령어, 사용자 및 관리자 권한 설정을 복습합니다.",
+"최상위 프로세스의 역할을 설명하는 문제입니다. 리눅스에서 부팅 후 사용자 공간의 프로세스들을 시작하고 관리하는 init 계열 프로세스(systemd 등)의 역할을 이해하세요.",
+["프로세스와 스레드의 차이를 설명한다", "프로세스는 실행 중인 프로그램이고 스레드는 프로세스 내부의 실행 흐름이다", "프로세스와 스레드는 완전히 같은 개념이다", "스레드는 운영체제와 관계가 없다"],
+1,
+"프로세스는 자원과 실행 환경을 가진 실행 단위이고, 스레드는 프로세스 내부에서 실행되는 흐름입니다.",
+[
+{heading:"교재 사진 속 연습문제",content:"다음 문항을 직접 설명하거나 리눅스 터미널에서 실습해 보세요.\n\n01. 프로세스(Process)와 스레드(Thread)에 대해 설명하라.\n02. 리눅스 시스템에서 최상위 프로세스는 무엇이며, 그 역할을 설명하라.\n03. 데몬 프로세스(Daemon process)란 무엇이며, 그 예시를 제시하라.\n04. 좀비 프로세스(Zombie process)가 발생하는 이유와 이를 해결하는 방법을 설명하라.\n05. 리눅스에서 프로세스의 고유 번호는 무엇이라고 부르는지 작성하라.\n06. 모든 프로세스들을 계층 형태(hierarchy or forest) 포맷으로 보여라.\n07. 포그라운드 프로세스와 백그라운드 프로세스의 차이점을 설명하라.\n08. ps 명령을 이용하여 메모리를 많이 사용하는 순서대로 프로세스들을 리스트하라.\n09. watch 명령을 이용하여 매초마다 메모리를 많이 사용하는 순서대로 프로세스들을 리스트하라. (watch 명령어에 대해서는 man watch 활용)",example:"복습 키워드\nProcess / Thread\nPID / PPID\nDaemon / Zombie\nps / watch\n프로세스 트리와 실행 우선순위"}
+],
+[
+{q:"최상위 프로세스의 역할을 설명하는 문제입니다. 리눅스에서 부팅 후 사용자 공간의 프로세스들을 시작하고 관리하는 init 계열 프로세스(systemd 등)의 역할을 이해하세요.",choices:["프로세스와 스레드의 차이를 설명한다", "프로세스는 실행 중인 프로그램이고 스레드는 프로세스 내부의 실행 흐름이다", "프로세스와 스레드는 완전히 같은 개념이다", "스레드는 운영체제와 관계가 없다"],answer:1,explanation:"프로세스는 자원과 실행 환경을 가진 실행 단위이고, 스레드는 프로세스 내부에서 실행되는 흐름입니다."},
+{q:"이번 사진의 연습문제는 어느 방식으로 학습하는 것이 좋을까요?",choices:["문제의 조건을 확인하고 직접 명령어·코드를 실행한다","문제 내용을 읽지 않고 넘어간다","모든 명령을 무조건 관리자 권한으로 실행한다"],answer:0,explanation:"실습 문제는 조건을 확인하고 필요한 명령어와 코드를 직접 실행하며 결과를 점검하는 것이 중요합니다."},
+{q:"실습을 마친 뒤 확인해야 할 것은?",choices:["요구한 결과가 제대로 나왔는지","파일 이름과 관계없는 내용만","컴퓨터의 배경 화면"],answer:0,explanation:"실행 결과가 문제의 요구 사항을 만족하는지 확인해야 합니다."}
+]
+],
+
+[
+"사진 연습문제: 프로세스 모니터링과 사용자 권한",
+"교재 7장 후반부의 top, nice, sudo, visudo, 사용자 관리 실습을 정리했습니다.",
+"nice 값은 프로세스의 CPU 스케줄링 우선순위에 영향을 주는 값입니다. 일반적으로 값이 낮을수록 우선순위가 높고, 값이 높을수록 우선순위가 낮아집니다. 사용자·sudoers 설정은 실습 환경에서만 신중하게 변경하세요.",
+["nice 값은 프로세스의 스케줄링 우선순위 조정에 사용된다", "nice 값은 파일 크기만 나타낸다", "nice 값은 사용자 암호를 의미한다", "nice 값은 네트워크 주소이다"],
+0,
+"nice 값은 CPU 스케줄링 우선순위에 영향을 줍니다. 문제의 사용자 및 sudo 권한 변경은 실습용 시스템에서 수행하고 설정을 확인해야 합니다.",
+[
+{heading:"교재 사진 속 실습 문제",content:"10. top이 보여주는 정보를 매 5.3초마다 업데이트하도록 하라.\n11. nice 명령에 대해 조사하고 현재 nice 값을 보이라. 현재 값이 의미하는 바를 설명하라.\n12. 사용자 openpower에 sudo 권한을 부여하여 생성하고, 적절한 패스워드를 설정한 후 openpower로 전환하여 mysql-server를 root 권한으로 설치하라. openpower 사용자로 ssh 접속해 보라.\n13. visudo의 디폴트 에디터를 update-alternatives --config editor를 통해 /bin/nano에서 /usr/bin/vim.basic으로 변경하라. 이후 사용자 minority를 생성하고 모든 호스트에서 모든 사용자·그룹의 권한으로 모든 명령을 수행할 수 있도록 권한을 부여하라.",example:"실습에서 확인할 명령어\ntop -d 5.3\nnice / renice\nsudo adduser / usermod\nsudo apt install mysql-server\nupdate-alternatives --config editor\nvisudo"}
+],
+[
+{q:"nice 값은 프로세스의 CPU 스케줄링 우선순위에 영향을 주는 값입니다. 일반적으로 값이 낮을수록 우선순위가 높고, 값이 높을수록 우선순위가 낮아집니다. 사용자·sudoers 설정은 실습 환경에서만 신중하게 변경하세요.",choices:["nice 값은 프로세스의 스케줄링 우선순위 조정에 사용된다", "nice 값은 파일 크기만 나타낸다", "nice 값은 사용자 암호를 의미한다", "nice 값은 네트워크 주소이다"],answer:0,explanation:"nice 값은 CPU 스케줄링 우선순위에 영향을 줍니다. 문제의 사용자 및 sudo 권한 변경은 실습용 시스템에서 수행하고 설정을 확인해야 합니다."},
+{q:"이번 사진의 연습문제는 어느 방식으로 학습하는 것이 좋을까요?",choices:["문제의 조건을 확인하고 직접 명령어·코드를 실행한다","문제 내용을 읽지 않고 넘어간다","모든 명령을 무조건 관리자 권한으로 실행한다"],answer:0,explanation:"실습 문제는 조건을 확인하고 필요한 명령어와 코드를 직접 실행하며 결과를 점검하는 것이 중요합니다."},
+{q:"실습을 마친 뒤 확인해야 할 것은?",choices:["요구한 결과가 제대로 나왔는지","파일 이름과 관계없는 내용만","컴퓨터의 배경 화면"],answer:0,explanation:"실행 결과가 문제의 요구 사항을 만족하는지 확인해야 합니다."}
+]
+],
 
 ]},
 {title:"Git과 GitHub",icon:"🌿",lessons:[
@@ -436,6 +470,23 @@ example:"sudo apt install build-essential\n\ngcc --version\n\ngcc hello.c -o hel
 ]
 ]
 
+[
+"사진 연습문제: Copilot을 활용한 학점 부여 프로그램",
+"VS Code와 GitHub Copilot을 이용해 C 프로그램을 작성하고, 학생 데이터를 파일로 저장한 뒤 실행하는 종합 실습입니다.",
+"학점 구간을 계산할 때는 전체 학생 수와 정렬된 순위를 기준으로 비율을 적용해야 합니다. 동점자 처리 방식은 프로그램에서 일관되게 정하고, 파일 열기 실패 여부도 확인하세요.",
+["학생 점수를 내림차순으로 정렬한 뒤 순위와 비율에 따라 학점을 부여한다", "학생 이름의 알파벳 순서로만 학점을 부여한다", "입력된 순서를 유지하고 모든 학생에게 같은 학점을 준다", "점수 파일을 읽지 않고 임의의 값을 출력한다"],
+0,
+"문제의 핵심은 파일 입력, 2차원 배열 저장, 점수 내림차순 정렬, 상위 비율에 따른 학점 부여입니다.",
+[
+{heading:"교재 사진 속 연습문제",content:"09. hello.c 파일 이름을 score.c로 변경한 내용을 커밋 및 푸시하라.\n\n10. VS Code에서 GitHub Copilot을 사용하여 다음 조건을 만족하는 수강 인원에 따른 학점 부여 프로그램을 구현하라.\na. 수강생 정보는 각 행마다 '이름 점수'로 구성되며 텍스트 파일로 저장된다. 강의 수강 인원은 최대 30명이다.\nb. 수강생 정보는 프로그램 내에서 2차원 배열에 저장된다.\nc. 각 학생의 학점은 A, B, C 중 하나를 부여한다.\nd. A, B를 받을 수 있는 학생 비율은 각각 상위 30%, 70%이다. 해당 구간 안에 들지 못하는 학생은 C를 부여한다.\ne. 점수를 기준으로 내림차순하여 각 학생의 학점과 점수를 출력한다.\n\n11. 프로그램을 구성하는 주요 함수와 로직에 대한 주석을 작성하라. 주석 작성 중 Copilot의 제안을 다양한 방법으로 적용하라.\n\n12. score.c에 사용할 20명의 학생 정보를 Copilot에게 추천받은 후, Insert into New File 기능을 사용하여 텍스트 파일로 저장하라. 해당 텍스트 파일은 score.c에서 fopen 함수로 읽으며 파일 이름은 score.c와 동일한 이름으로 생성한다.\n\n13. 12번에서 생성한 수강생 정보를 이용하여 프로그램을 실행하라. 프로그램 코드에 문제가 있으면 Copilot Chat을 활용하여 수정하라.",example:"구현 시 확인할 사항\n- 학생 데이터: 이름과 점수\n- 최대 수강 인원: 30명\n- 2차원 배열에 데이터 저장\n- 점수 내림차순 정렬\n- 상위 30%는 A, 다음 70% 구간은 B, 나머지는 C\n- fopen으로 텍스트 파일 읽기\n- 결과 출력 및 주석 작성"}
+],
+[
+{q:"학점 구간을 계산할 때는 전체 학생 수와 정렬된 순위를 기준으로 비율을 적용해야 합니다. 동점자 처리 방식은 프로그램에서 일관되게 정하고, 파일 열기 실패 여부도 확인하세요.",choices:["학생 점수를 내림차순으로 정렬한 뒤 순위와 비율에 따라 학점을 부여한다", "학생 이름의 알파벳 순서로만 학점을 부여한다", "입력된 순서를 유지하고 모든 학생에게 같은 학점을 준다", "점수 파일을 읽지 않고 임의의 값을 출력한다"],answer:0,explanation:"문제의 핵심은 파일 입력, 2차원 배열 저장, 점수 내림차순 정렬, 상위 비율에 따른 학점 부여입니다."},
+{q:"이번 사진의 연습문제는 어느 방식으로 학습하는 것이 좋을까요?",choices:["문제의 조건을 확인하고 직접 명령어·코드를 실행한다","문제 내용을 읽지 않고 넘어간다","모든 명령을 무조건 관리자 권한으로 실행한다"],answer:0,explanation:"실습 문제는 조건을 확인하고 필요한 명령어와 코드를 직접 실행하며 결과를 점검하는 것이 중요합니다."},
+{q:"실습을 마친 뒤 확인해야 할 것은?",choices:["요구한 결과가 제대로 나왔는지","파일 이름과 관계없는 내용만","컴퓨터의 배경 화면"],answer:0,explanation:"실행 결과가 문제의 요구 사항을 만족하는지 확인해야 합니다."}
+]
+],
+
 ]
 },
 {
@@ -572,6 +623,23 @@ example:"nm message\n→ 심볼 확인\n\nstrip message\n→ 심볼 제거\n\nEL
 {q:"ELF 파일에서 프로그램의 명령어가 들어 있는 섹션은?",choices:[".data",".rodata",".text",".header"],answer:2,explanation:".text 섹션에는 프로그램의 명령어가 들어 있습니다."}
 ]
 ]
+
+[
+"사진 연습문제: 컴파일과 실행 파일 분석",
+"교재 12장 연습문제를 정리했습니다. GCC 컴파일 단계, GDB, 바이너리 파일, 심볼 테이블과 ELF 구조를 복습합니다.",
+"gcc -o는 출력 파일 이름을 지정하고, gcc -c는 소스 파일을 오브젝트 파일로 컴파일하되 링킹은 수행하지 않습니다. gcc -g는 디버깅 정보를 실행 파일 등에 포함시켜 GDB에서 소스 수준 디버깅을 할 수 있도록 합니다.",
+["gcc -g는 디버깅 정보를 포함하기 위해 사용한다", "gcc -g는 소스 파일을 삭제한다", "gcc -g는 프로그램을 자동으로 실행한다", "gcc -g는 네트워크를 설정한다"],
+0,
+"-g 옵션은 디버깅 정보를 포함하여 GDB에서 변수와 소스 코드 위치 등을 더 쉽게 확인할 수 있도록 합니다.",
+[
+{heading:"교재 12장 연습문제",content:"01. 컴파일 과정에서 전처리, 컴파일, 어셈블리, 링킹 단계의 역할을 설명하라.\n02. GDB 디버거의 주요 기능과 사용 목적을 설명하라.\n03. 바이너리 파일이란 무엇이며, 일반 텍스트 파일과의 차이점을 설명하라.\n04. gcc -o 옵션과 gcc -c 옵션의 차이를 설명하라. 각각 언제 사용되는지 설명하라.\n05. nm 명령을 사용하여 실행 파일의 심볼 테이블에서 확인할 수 있는 정보에는 어떤 것들이 있는지 작성하라.\n06. 바이너리 파일과 텍스트 파일의 차이를 설명하라.\n07. ELF 파일 형식의 주요 구성 요소와 각 구성 요소의 역할에 대해 설명하라.\n08. gcc -g 옵션을 사용하는 목적은 무엇인지 설명하라.\n09. 심볼 테이블이란 무엇이며, 컴파일러에서 왜 필요한지 설명하라.",example:"복습 키워드\n전처리 → 컴파일 → 어셈블 → 링킹\nGDB / breakpoint\ngcc -o / gcc -c / gcc -g\nnm / 심볼 테이블\n바이너리 파일 / ELF Header / Section"}
+],
+[
+{q:"gcc -o는 출력 파일 이름을 지정하고, gcc -c는 소스 파일을 오브젝트 파일로 컴파일하되 링킹은 수행하지 않습니다. gcc -g는 디버깅 정보를 실행 파일 등에 포함시켜 GDB에서 소스 수준 디버깅을 할 수 있도록 합니다.",choices:["gcc -g는 디버깅 정보를 포함하기 위해 사용한다", "gcc -g는 소스 파일을 삭제한다", "gcc -g는 프로그램을 자동으로 실행한다", "gcc -g는 네트워크를 설정한다"],answer:0,explanation:"-g 옵션은 디버깅 정보를 포함하여 GDB에서 변수와 소스 코드 위치 등을 더 쉽게 확인할 수 있도록 합니다."},
+{q:"이번 사진의 연습문제는 어느 방식으로 학습하는 것이 좋을까요?",choices:["문제의 조건을 확인하고 직접 명령어·코드를 실행한다","문제 내용을 읽지 않고 넘어간다","모든 명령을 무조건 관리자 권한으로 실행한다"],answer:0,explanation:"실습 문제는 조건을 확인하고 필요한 명령어와 코드를 직접 실행하며 결과를 점검하는 것이 중요합니다."},
+{q:"실습을 마친 뒤 확인해야 할 것은?",choices:["요구한 결과가 제대로 나왔는지","파일 이름과 관계없는 내용만","컴퓨터의 배경 화면"],answer:0,explanation:"실행 결과가 문제의 요구 사항을 만족하는지 확인해야 합니다."}
+]
+],
 
 ]
 },
@@ -860,16 +928,17 @@ example:"EC2 → Instances\n\n인스턴스 상태: Running\n\nConnect → 인스
 ]
 }
 ];
-let completed=new Set(JSON.parse(localStorage.getItem("lq_done")||"[]"));
-let xp=Number(localStorage.getItem("lq_xp")||0);
-let current=Number(localStorage.getItem("lq_current")||0);
+let completed=new Set(JSON.parse(localStorage.getItem("lq_done_v2")||"[]"));
+let xp=Number(localStorage.getItem("lq_xp_v2")||0);
+let current=Number(localStorage.getItem("lq_current_v2")||0);
 let page = 0;
 let quizIndex = 0;
 let selected = null;
 let checked = false;
 const total=worlds.reduce((n,w)=>n+w.lessons.length,0);
+document.getElementById("total").textContent=total;
 const flat=[];worlds.forEach((w,wi)=>w.lessons.forEach((l,li)=>flat.push({w,wi,li,l,id:flat.length})));
-function save(){localStorage.setItem("lq_done",JSON.stringify([...completed]));localStorage.setItem("lq_xp",xp);localStorage.setItem("lq_current",current)}
+function save(){localStorage.setItem("lq_done_v2",JSON.stringify([...completed]));localStorage.setItem("lq_xp_v2",xp);localStorage.setItem("lq_current_v2",current)}
 function unlocked(id){return id===0||completed.has(id-1)||completed.has(id)}
 function updateStats(){document.getElementById("xp").textContent=xp;document.getElementById("done").textContent=completed.size;document.getElementById("percent").textContent=Math.round(completed.size/total*100)}
 function drawWorlds(){
